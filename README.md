@@ -4,3 +4,4 @@ A flutter application designed to ease the exchange of items between university 
 
 Team members:
 - Abdulwahid Ammar Abdulwahid Ghaleb - 446017073
+- Tamim Masoud W Alqurash - 446001818
