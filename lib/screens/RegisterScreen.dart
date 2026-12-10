@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'VerificationCode.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -60,6 +60,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     // TODO: send the verification code (backend), then navigate to the
     // verification screen.
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => VerificationCode(email: email)),
+    );
   }
 
   void _clearError() {
