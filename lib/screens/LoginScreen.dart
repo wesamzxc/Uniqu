@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'RegisterScreen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -245,19 +245,22 @@ class _UniquState extends State<LoginScreen> {
                             ),
                           ),
                           TextButton(
-                            onPressed: () {
-                              // TODO: navigate to the sign-up screen
-                            },
-                            child: const Text(
-                              'إنشاء حساب',
-                              style: TextStyle(
-                                color: Color(0xFF244834),
-                                fontSize: 15,
-                                fontFamily: 'Tajawal',
-                                fontWeight: FontWeight.w700,
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                                );
+                              },
+                              child: const Text(
+                                'إنشاء حساب',
+                                style: TextStyle(
+                                  color: Color(0xFF244834),
+                                  fontSize: 15,
+                                  fontFamily: 'Tajawal',
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 24),
