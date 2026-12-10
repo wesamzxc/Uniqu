@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'VerificationCodeForPassword.dart';
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
 
@@ -40,9 +40,12 @@ class _ForgetPasswordState extends State<ForgetPassword> {
     setState(() => _error = null);
 
     // TODO: ask your backend to send the 4-digit recovery code to [email],
-    // then navigate to the code verification screen.
-    // If the email is not registered, show an error with:
-    // setState(() => _error = '...');
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VerificationCodeForPassword(email: email),
+      ),
+    );
   }
 
   void _clearError() {
