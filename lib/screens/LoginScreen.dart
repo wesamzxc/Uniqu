@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'RegisterScreen.dart';
+import 'ForgetPassword.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -168,7 +169,10 @@ class _UniquState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       GestureDetector(
                         onTap: () {
-                          // TODO: navigate to the forgot password screen
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const ForgetPassword()),
+                          );
                         },
                         child: const Text(
                           'نسيت كلمة المرور؟',
@@ -225,6 +229,7 @@ class _UniquState extends State<LoginScreen> {
                                   Icons.arrow_back,
                                   color: Colors.white,
                                   size: 22,
+                                  textDirection: TextDirection.ltr,
                                 ),
                               ),
                             ],
