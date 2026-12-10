@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/homepage.dart';
+import 'screens/LoginScreen.dart';
 
 void main() {
   runApp(const MainApp());
@@ -17,7 +18,7 @@ class MainApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF202020),
       ),
 
-      home: HomePage(),
+      home: LoginScreen(),
     );
   }
 }
