@@ -285,6 +285,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   Icons.arrow_back,
                                   color: Colors.white,
                                   size: 22,
+                                  textDirection: TextDirection.ltr,
                                 ),
                               ),
                             ],
