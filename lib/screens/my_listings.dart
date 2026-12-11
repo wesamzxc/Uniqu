@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:uniqu/screens/edit_a_listing.dart';
+import 'add_listing.dart';
+import 'package:uniqu/main.dart';
 
 class MyListings extends StatelessWidget {
   const MyListings({super.key});
@@ -23,12 +26,21 @@ class MyListings extends StatelessWidget {
   }
 
   void _onAddListingPressed(BuildContext context) {
-    // TODO: Navigate to the "add new listing" screen once it exists.
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const AddListing()),
+    );
   }
 
   void _onListingPressed(BuildContext context) {
-    // TODO: Navigate to the listing details screen once it exists.
+    // TODO: Pass the selected listing to the edit screen once it accepts data.
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const EditListing()),
+    );
+
   }
+
+
+
 
   @override
   Widget build(BuildContext context) {
