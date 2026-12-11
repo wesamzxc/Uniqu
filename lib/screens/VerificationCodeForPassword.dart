@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../account/demo_accounts.dart';
+import '../account/account_screens.dart';
 import 'package:flutter/services.dart';
 
 class VerificationCodeForPassword extends StatefulWidget {
@@ -58,9 +60,12 @@ class _VerificationCodeForPasswordState
 
     setState(() => _hasError = false);
 
-    // TODO: check the code with your backend.
-    // If it is correct: navigate to the new password screen.
-    // If it is wrong:   setState(() => _hasError = true);
+    final student = DemoAccounts.find(widget.email);
+    if (_code != DemoAccounts.code || student == null) {
+      setState(() => _hasError = true);
+      return;
+    }
+    Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => NewPasswordScreen(student)));
   }
 
   void _resend() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../account/demo_accounts.dart';
 import 'VerificationCode.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -58,11 +59,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => _error = null);
 
-    // TODO: send the verification code (backend), then navigate to the
-    // verification screen.
+    if (DemoAccounts.find(email) != null) {
+      setState(() => _error = 'هذا البريد مسجّل مسبقًا');
+      return;
+    }
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => VerificationCode(email: email)),
+      MaterialPageRoute(builder: (_) => VerificationCode(email: email, name: name, password: password)),
     );
   }
 

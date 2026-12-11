@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import '../account/demo_accounts.dart';
+import '../account/account_layout.dart';
 import 'package:flutter/services.dart';
 
 class VerificationCode extends StatefulWidget {
-  const VerificationCode({super.key, this.email = ''});
+  const VerificationCode({super.key, this.email = '', this.name = '', this.password = ''});
 
   /// The university email the code was sent to (shown under the subtitle).
   final String email;
+  final String name;
+  final String password;
 
   @override
   State<VerificationCode> createState() => _VerificationCodeState();
@@ -55,9 +59,14 @@ class _VerificationCodeState extends State<VerificationCode> {
 
     setState(() => _hasError = false);
 
-    // TODO: check the code with your backend.
-    // If it is correct: navigate to the home screen.
-    // If it is wrong:   setState(() => _hasError = true);
+    if (_code != DemoAccounts.code || widget.password.isEmpty || DemoAccounts.find(widget.email) != null) {
+      setState(() => _hasError = true);
+      return;
+    }
+    final student = DemoStudent(widget.email.trim(), widget.name, widget.password);
+    DemoAccounts.students[student.email.toLowerCase()] = student;
+    DemoAccounts.current = student;
+    accountHome(context);
   }
 
   void _resend() {
