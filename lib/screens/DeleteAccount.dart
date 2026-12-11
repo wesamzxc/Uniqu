@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../account/demo_accounts.dart';
 
 class DeleteAccount extends StatefulWidget {
   const DeleteAccount({super.key});
@@ -38,33 +39,12 @@ class _DeleteAccountState extends State<DeleteAccount> {
 
   /// Checks that [password] is the current account's password.
   Future<bool> _isPasswordCorrect(String password) async {
-    // TODO: check the password with your backend and return the result.
-    //
-    // Example if you use Firebase Auth:
-    //   final user = FirebaseAuth.instance.currentUser!;
-    //   final credential = EmailAuthProvider.credential(
-    //     email: user.email!,
-    //     password: password,
-    //   );
-    //   try {
-    //     await user.reauthenticateWithCredential(credential);
-    //     return true;
-    //   } on FirebaseAuthException {
-    //     return false;
-    //   }
-    //
-    // NOTE: this returns true for now so you can test the dialog.
-    // Replace it before you release the app.
-    return true;
+    return DemoAccounts.current?.password == password;
   }
 
   /// Deletes the account and signs the user out.
   Future<void> _deleteAccountAndSignOut() async {
-    // TODO: delete the user's data and account, then sign out.
-    //
-    // Example if you use Firebase Auth:
-    //   await FirebaseAuth.instance.currentUser!.delete();
-    //   await FirebaseAuth.instance.signOut();
+    DemoAccounts.removeCurrent();
   }
 
   // ---------------------------------------------------------------------------
@@ -106,13 +86,7 @@ class _DeleteAccountState extends State<DeleteAccount> {
     await _deleteAccountAndSignOut();
     if (!mounted) return;
 
-    // Back to the login screen.
-    // TODO: use this instead to clear every screen from the history:
-    //   Navigator.of(context).pushAndRemoveUntil(
-    //     MaterialPageRoute(builder: (_) => const LoginScreen()),
-    //     (route) => false,
-    //   );
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
   }
 
   void _clearError() {
@@ -420,7 +394,7 @@ class _DeleteAccountState extends State<DeleteAccount> {
                             backgroundColor: _danger,
                             foregroundColor: Colors.white,
                             disabledBackgroundColor:
-                                _danger.withOpacity(0.6),
+                                _danger.withValues(alpha: 0.6),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),

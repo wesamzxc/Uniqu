@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../account/demo_accounts.dart';
+import '../account/account_layout.dart';
 import 'RegisterScreen.dart';
 import 'ForgetPassword.dart';
 class LoginScreen extends StatefulWidget {
@@ -43,10 +45,11 @@ class _UniquState extends State<LoginScreen> {
 
     setState(() => _error = null);
 
-    // TODO: add your Firebase sign-in call here.
-    // On success: navigate to the home screen.
-    // In the catch (FirebaseAuthException) block, use the same message:
-    // setState(() => _error = _errorMessage);
+    if (!DemoAccounts.signIn(email, password)) {
+      setState(() => _error = _errorMessage);
+      return;
+    }
+    accountHome(context);
   }
 
   void _clearError() {
