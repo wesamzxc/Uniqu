@@ -1,6 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:image_picker/image_picker.dart';
 import 'my_listings.dart';
 
 class AddListing extends StatefulWidget {
@@ -41,6 +43,9 @@ class _AddListingState extends State<AddListing> {
   String? _selectedCategory;
   String? _errorMessage;
   bool _isPublishing = false;
+
+  final ImagePicker _imagePicker = ImagePicker();
+  final List<XFile> _images = [];
 
   @override
   void dispose() {
@@ -122,6 +127,7 @@ class _AddListingState extends State<AddListing> {
         description: _descriptionController.text.trim(),
         phone: _normalizedPhone,
         category: _selectedCategory,
+        images: List<XFile>.of(_images),
       );
     } finally {
       if (mounted) {
@@ -134,11 +140,11 @@ class _AddListingState extends State<AddListing> {
   }
 
   void _goToMyListings() {
-    Navigator.of(context).pushReplacement(
+  Navigator.of(context).pushReplacement(
     MaterialPageRoute(builder: (_) => const MyListings()),
   );
-}
 
+}
 
 
 
@@ -149,8 +155,10 @@ class _AddListingState extends State<AddListing> {
     required String description,
     required String phone,
     required String? category,
+    required List<XFile> images,
   }) async {
-    // TODO: Send the new listing to your backend.
+    // TODO: Send the new listing to your backend and upload `images`
+    // (each XFile has a .path you can read the bytes from).
   }
 
   void _onCategoryPressed() {
@@ -159,9 +167,18 @@ class _AddListingState extends State<AddListing> {
     // setState(() => _selectedCategory = chosenCategory);
   }
 
-  void _onAddImagePressed() {
-    // TODO: Open an image picker (needs a package such as image_picker,
-    // which I did not add) and show/upload the chosen images.
+  Future<void> _onAddImagePressed() async {
+    try {
+      final picked = await _imagePicker.pickMultiImage(imageQuality: 85);
+      if (picked.isEmpty || !mounted) return;
+      setState(() => _images.addAll(picked));
+    } catch (_) {
+      // TODO: Show an error message if the gallery can't be opened.
+    }
+  }
+
+  void _removeImage(int index) {
+    setState(() => _images.removeAt(index));
   }
 
   void _onTopButtonPressed() {
@@ -210,6 +227,10 @@ class _AddListingState extends State<AddListing> {
                       ),
                       const SizedBox(height: 25),
                       _buildImageCard(),
+                      if (_images.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        _buildPickedImages(),
+                      ],
                       const SizedBox(height: 11),
                       _buildLabel('اسم المنتج'),
                       const SizedBox(height: 6),
@@ -401,6 +422,55 @@ class _AddListingState extends State<AddListing> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPickedImages() {
+    return SizedBox(
+      height: 68,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _images.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          return Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: SizedBox(
+                  width: 70,
+                  height: 68,
+                  child: Image.file(
+                    File(_images[index].path),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const ColoredBox(color: _imageBox),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                top: 2,
+                start: 2,
+                child: InkWell(
+                  onTap: () => _removeImage(index),
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

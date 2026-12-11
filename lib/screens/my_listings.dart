@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uniqu/screens/edit_a_listing.dart';
 import 'add_listing.dart';
-import 'package:uniqu/main.dart';
+
 
 class MyListings extends StatelessWidget {
   const MyListings({super.key});
@@ -21,7 +21,7 @@ class MyListings extends StatelessWidget {
   static const String _samplePrice = '١٥٠ ريال';
   static const String _sampleImageUrl = 'https://placehold.co/93x75';
 
-  void _onTopButtonPressed(BuildContext context) {
+  void _onNavigationIconButtonPressed(BuildContext context) {
     // TODO: Navigate back / open the screen this button should lead to.
   }
 
@@ -121,7 +121,7 @@ class MyListings extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () => _onTopButtonPressed(context),
+            onTap: () => _onNavigationIconButtonPressed(context),
             child: const SizedBox(
               width: 46,
               height: 46,

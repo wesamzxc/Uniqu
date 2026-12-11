@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'my_listings.dart'; // TODO: Adjust the path if your file lives elsewhere.
 
@@ -34,6 +37,9 @@ class _EditListingState extends State<EditListing> {
 
   String? _errorMessage;
   bool _isSaving = false;
+
+  final ImagePicker _imagePicker = ImagePicker();
+  final List<XFile> _newImages = [];
 
   // TODO: Replace with the real listing image from your backend.
   static const String _imageUrl = 'https://placehold.co/70x68';
@@ -114,6 +120,7 @@ class _EditListingState extends State<EditListing> {
         name: _nameController.text.trim(),
         price: _parsePrice()!,
         description: _descriptionController.text.trim(),
+        newImages: List<XFile>.of(_newImages),
       );
     } finally {
       if (mounted) {
@@ -136,8 +143,10 @@ class _EditListingState extends State<EditListing> {
     required String name,
     required double price,
     required String description,
+    required List<XFile> newImages,
   }) async {
-    // TODO: Send the updated name, price and description to your backend.
+    // TODO: Send the updated name, price and description to your backend and
+    // upload `newImages` (each XFile has a .path you can read the bytes from).
   }
 
   void _onDeletePressed() {
@@ -146,12 +155,21 @@ class _EditListingState extends State<EditListing> {
     _goToMyListings();
   }
 
-  void _onAddImagePressed() {
-    // TODO: Open an image picker (needs a package such as image_picker,
-    // which I did not add) and upload the chosen image.
+  Future<void> _onAddImagePressed() async {
+    try {
+      final picked = await _imagePicker.pickMultiImage(imageQuality: 85);
+      if (picked.isEmpty || !mounted) return;
+      setState(() => _newImages.addAll(picked));
+    } catch (_) {
+      // TODO: Show an error message if the gallery can't be opened.
+    }
   }
 
-  void _onTopButtonPressed() {
+  void _removeNewImage(int index) {
+    setState(() => _newImages.removeAt(index));
+  }
+
+  void _onNavigationIconButtonPressed() {
     // TODO: Navigate back / to the screen this button should lead to.
   }
 
@@ -209,6 +227,10 @@ class _EditListingState extends State<EditListing> {
                       ),
                       const SizedBox(height: 36),
                       _buildImageCard(),
+                      if (_newImages.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        _buildPickedImages(),
+                      ],
                       const SizedBox(height: 23),
                       _buildLabel('اسم المنتج'),
                       const SizedBox(height: 5),
@@ -283,7 +305,7 @@ class _EditListingState extends State<EditListing> {
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: _onTopButtonPressed,
+            onTap: _onNavigationIconButtonPressed,
             child: const SizedBox(
               width: 46,
               height: 46,
@@ -384,6 +406,55 @@ class _EditListingState extends State<EditListing> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPickedImages() {
+    return SizedBox(
+      height: 68,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _newImages.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          return Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: SizedBox(
+                  width: 70,
+                  height: 68,
+                  child: Image.file(
+                    File(_newImages[index].path),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const ColoredBox(color: _iconBox),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                top: 2,
+                start: 2,
+                child: InkWell(
+                  onTap: () => _removeNewImage(index),
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
