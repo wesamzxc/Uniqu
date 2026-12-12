@@ -3,7 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+
 import 'my_listings.dart';
+
+
 
 class AddListing extends StatefulWidget {
   const AddListing({super.key});
@@ -139,11 +142,11 @@ class _AddListingState extends State<AddListing> {
     _goToMyListings();
   }
 
-  void _goToMyListings() {
-  Navigator.of(context).pushReplacement(
-    MaterialPageRoute(builder: (_) => const MyListings()),
-  );
 
+  void _goToMyListings() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const MyListings()),
+  );
 }
 
 
@@ -227,10 +230,6 @@ class _AddListingState extends State<AddListing> {
                       ),
                       const SizedBox(height: 25),
                       _buildImageCard(),
-                      if (_images.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        _buildPickedImages(),
-                      ],
                       const SizedBox(height: 11),
                       _buildLabel('اسم المنتج'),
                       const SizedBox(height: 6),
@@ -360,117 +359,144 @@ class _AddListingState extends State<AddListing> {
         color: _fieldBackground,
         borderRadius: BorderRadius.circular(13),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 70,
-            height: 68,
-            decoration: BoxDecoration(
-              color: _imageBox,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            // TODO: The Figma icon came through empty. Replace with the icon
-            // from your design, or show the picked image here.
-            child: const Icon(
-              Icons.image_outlined,
-              size: 26,
-              color: _plusColor,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'يمكنك إضافة أكثر من صورة',
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    color: _mutedGreen,
-                    fontSize: 11,
-                    fontFamily: 'Tajawal',
-                    fontWeight: FontWeight.w400,
-                    height: 1.40,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                OutlinedButton(
-                  onPressed: _onAddImagePressed,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _plusColor,
-                    minimumSize: const Size(36, 30),
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    side: const BorderSide(width: 1, color: _fieldBorder),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text(
-                    '+',
-                    style: TextStyle(
-                      color: _plusColor,
-                      fontSize: 27,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w400,
-                      height: 1.0,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const double slotWidth = 70;
+          const double slotGap = 8;
+          const double textWidth = 110;
+          const double sectionGap = 12;
 
-  Widget _buildPickedImages() {
-    return SizedBox(
-      height: 68,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _images.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          return Stack(
+          // Picked images come first (starting on the right in RTL), then the
+          // gray box. If there are many images, this row scrolls sideways.
+          final slotCount = _images.length + 1;
+          final neededWidth = slotCount * slotWidth + (slotCount - 1) * slotGap;
+          final maxWidth = constraints.maxWidth - textWidth - sectionGap;
+          final slotsWidth = neededWidth < maxWidth ? neededWidth : maxWidth;
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: SizedBox(
-                  width: 70,
-                  height: 68,
-                  child: Image.file(
-                    File(_images[index].path),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const ColoredBox(color: _imageBox),
-                  ),
+              SizedBox(
+                width: slotsWidth,
+                height: 68,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: slotCount,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: slotGap),
+                  itemBuilder: (context, index) {
+                    if (index < _images.length) {
+                      return _buildPickedImageSlot(index);
+                    }
+                    return _buildGraySlot();
+                  },
                 ),
               ),
-              PositionedDirectional(
-                top: 2,
-                start: 2,
-                child: InkWell(
-                  onTap: () => _removeImage(index),
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: const BoxDecoration(
-                      color: Colors.black54,
-                      shape: BoxShape.circle,
+              const SizedBox(width: sectionGap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'يمكنك إضافة أكثر من صورة',
+                      textAlign: TextAlign.start,
+                      style: TextStyle(
+                        color: _mutedGreen,
+                        fontSize: 11,
+                        fontFamily: 'Tajawal',
+                        fontWeight: FontWeight.w400,
+                        height: 1.40,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.close,
-                      size: 14,
-                      color: Colors.white,
+                    const SizedBox(height: 6),
+                    OutlinedButton(
+                      onPressed: _onAddImagePressed,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _plusColor,
+                        minimumSize: const Size(36, 30),
+                        padding: EdgeInsets.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        side: const BorderSide(width: 1, color: _fieldBorder),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text(
+                        '+',
+                        style: TextStyle(
+                          color: _plusColor,
+                          fontSize: 27,
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w400,
+                          height: 1.0,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildGraySlot() {
+    return Container(
+      width: 70,
+      height: 68,
+      decoration: BoxDecoration(
+        color: _imageBox,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      // TODO: The Figma icon came through empty. Replace with the icon
+      // from your design.
+      child: const Icon(
+        Icons.image_outlined,
+        size: 26,
+        color: _plusColor,
+      ),
+    );
+  }
+
+  Widget _buildPickedImageSlot(int index) {
+    return SizedBox(
+      width: 70,
+      height: 68,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.file(
+                File(_images[index].path),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    const ColoredBox(color: _imageBox),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: 2,
+            start: 2,
+            child: InkWell(
+              onTap: () => _removeImage(index),
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close,
+                  size: 14,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -169,7 +169,7 @@ class _EditListingState extends State<EditListing> {
     setState(() => _newImages.removeAt(index));
   }
 
-  void _onNavigationIconButtonPressed() {
+  void _onTopButtonPressed() {
     // TODO: Navigate back / to the screen this button should lead to.
   }
 
@@ -227,10 +227,6 @@ class _EditListingState extends State<EditListing> {
                       ),
                       const SizedBox(height: 36),
                       _buildImageCard(),
-                      if (_newImages.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        _buildPickedImages(),
-                      ],
                       const SizedBox(height: 23),
                       _buildLabel('اسم المنتج'),
                       const SizedBox(height: 5),
@@ -305,7 +301,7 @@ class _EditListingState extends State<EditListing> {
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: _onNavigationIconButtonPressed,
+            onTap: _onTopButtonPressed,
             child: const SizedBox(
               width: 46,
               height: 46,
@@ -346,115 +342,144 @@ class _EditListingState extends State<EditListing> {
         color: _fieldBackground,
         borderRadius: BorderRadius.circular(13),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const double slotWidth = 70;
+          const double slotGap = 8;
+          const double textWidth = 110;
+          const double sectionGap = 12;
+
+          // Picked images come first (starting on the right in RTL), then the
+          // gray box. If there are many images, this row scrolls sideways.
+          final slotCount = _newImages.length + 1;
+          final neededWidth = slotCount * slotWidth + (slotCount - 1) * slotGap;
+          final maxWidth = constraints.maxWidth - textWidth - sectionGap;
+          final slotsWidth = neededWidth < maxWidth ? neededWidth : maxWidth;
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: slotsWidth,
+                height: 68,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: slotCount,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: slotGap),
+                  itemBuilder: (context, index) {
+                    if (index < _newImages.length) {
+                      return _buildPickedImageSlot(index);
+                    }
+                    return _buildGraySlot();
+                  },
+                ),
+              ),
+              const SizedBox(width: sectionGap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'يمكنك إضافة أكثر من صورة',
+                      textAlign: TextAlign.start,
+                      style: TextStyle(
+                        color: _mutedGreen,
+                        fontSize: 11,
+                        fontFamily: 'Tajawal',
+                        fontWeight: FontWeight.w400,
+                        height: 1.40,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    OutlinedButton(
+                      onPressed: _onAddImagePressed,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _plusColor,
+                        minimumSize: const Size(36, 30),
+                        padding: EdgeInsets.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        side: const BorderSide(width: 1, color: _fieldBorder),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text(
+                        '+',
+                        style: TextStyle(
+                          color: _plusColor,
+                          fontSize: 27,
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w400,
+                          height: 1.0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildGraySlot() {
+    // The listing's current image (shown as a gray box while it loads or if
+    // it fails to load).
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(9),
+      child: SizedBox(
+        width: 70,
+        height: 68,
+        child: Image.network(
+          _imageUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              const ColoredBox(color: _iconBox),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPickedImageSlot(int index) {
+    return SizedBox(
+      width: 70,
+      height: 68,
+      child: Stack(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(9),
-            child: SizedBox(
-              width: 70,
-              height: 68,
-              child: Image.network(
-                _imageUrl,
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.file(
+                File(_newImages[index].path),
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) =>
                     const ColoredBox(color: _iconBox),
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'يمكنك إضافة أكثر من صورة',
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    color: _mutedGreen,
-                    fontSize: 11,
-                    fontFamily: 'Tajawal',
-                    fontWeight: FontWeight.w400,
-                    height: 1.40,
-                  ),
+          PositionedDirectional(
+            top: 2,
+            start: 2,
+            child: InkWell(
+              onTap: () => _removeNewImage(index),
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(height: 6),
-                OutlinedButton(
-                  onPressed: _onAddImagePressed,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _plusColor,
-                    minimumSize: const Size(36, 30),
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    side: const BorderSide(width: 1, color: _fieldBorder),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text(
-                    '+',
-                    style: TextStyle(
-                      color: _plusColor,
-                      fontSize: 27,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w400,
-                      height: 1.0,
-                    ),
-                  ),
+                child: const Icon(
+                  Icons.close,
+                  size: 14,
+                  color: Colors.white,
                 ),
-              ],
+              ),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildPickedImages() {
-    return SizedBox(
-      height: 68,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _newImages.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          return Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: SizedBox(
-                  width: 70,
-                  height: 68,
-                  child: Image.file(
-                    File(_newImages[index].path),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const ColoredBox(color: _iconBox),
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                top: 2,
-                start: 2,
-                child: InkWell(
-                  onTap: () => _removeNewImage(index),
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: const BoxDecoration(
-                      color: Colors.black54,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      size: 14,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
       ),
     );
   }
