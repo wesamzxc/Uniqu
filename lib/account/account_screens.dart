@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/password_field.dart';
 
 import '../screens/DeleteAccount.dart';
 import 'account_layout.dart';
@@ -203,7 +204,6 @@ class _NewPasswordState extends State<NewPasswordScreen> {
   final form = GlobalKey<FormState>();
   final password = TextEditingController();
   final confirm = TextEditingController();
-  bool hideFirst = true, hideSecond = true;
   @override
   void dispose() {
     password.dispose();
@@ -218,30 +218,12 @@ class _NewPasswordState extends State<NewPasswordScreen> {
   }
 
   Widget passwordField(bool first) {
-    final hidden = first ? hideFirst : hideSecond;
-    return TextFormField(
+    return PasswordField(
       controller: first ? password : confirm,
-      obscureText: hidden,
-      obscuringCharacter: '*',
-      enableSuggestions: false,
-      autocorrect: false,
       textInputAction: first ? TextInputAction.next : TextInputAction.done,
       onFieldSubmitted: first ? null : (_) => save(),
       decoration: accountInput(
         first ? 'أدخل كلمة المرور الجديدة' : 'أعد إدخال كلمة المرور',
-        suffix: IconButton(
-          tooltip: hidden ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
-          icon: Icon(
-            hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-          ),
-          onPressed: () => setState(() {
-            if (first) {
-              hideFirst = !hideFirst;
-            } else {
-              hideSecond = !hideSecond;
-            }
-          }),
-        ),
       ),
       validator: (v) {
         if (v == null || v.isEmpty) {

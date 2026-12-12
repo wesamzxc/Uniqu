@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'password_field.dart';
+
 class LoginCard extends StatelessWidget {
   const LoginCard({super.key});
 
@@ -23,9 +25,11 @@ class LoginCard extends StatelessWidget {
               SizedBox(height: 24),
               TextField(decoration: InputDecoration(labelText: "UQU Email")),
               SizedBox(height: 24),
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(labelText: "Password"),
+              const PasswordField(
+                decoration: InputDecoration(
+                  labelText: "Password",
+                  suffixIconColor: Colors.white70,
+                ),
               ),
 
               SizedBox(height: 24),
