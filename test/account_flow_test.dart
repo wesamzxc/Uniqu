@@ -17,6 +17,7 @@ void main() {
   });
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target.last);
+    await tester.pumpAndSettle();
     await tester.tap(target.last);
     await tester.pumpAndSettle();
   }
@@ -63,6 +64,39 @@ void main() {
       expect(testerNavigator(t).canPop(), isFalse);
     },
   );
+  testWidgets('Delete then register the same email with a pasted Arabic code', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await login(t);
+    await tap(t, find.text('حذف حسابي'));
+    await t.enterText(find.byType(TextField).last, 'campus1234');
+    await tap(t, find.text('حذف حسابي نهائيًا'));
+    await tap(t, find.text('متابعة'));
+    expect(DemoAccounts.find(mail), isNull);
+    expect(DemoAccounts.signIn(mail, 'campus1234'), isFalse);
+    await tap(t, find.text('إنشاء حساب'));
+    final fields = find.byType(TextField);
+    for (final entry in [
+      'طالب جديد',
+      mail,
+      'second123',
+      'second123',
+    ].asMap().entries) {
+      await t.enterText(fields.at(entry.key), entry.value);
+    }
+    await tap(t, find.text('إرسال رمز التحقق'));
+    await t.enterText(fields.first, '١٢٣٤');
+    await tap(t, find.text('تأكيد ودخول'));
+    expect(find.text('رمز التحقق خاطئ'), findsOneWidget);
+    await t.enterText(fields.at(1), '٧٠٧٢');
+    await tap(t, find.text('تأكيد ودخول'));
+    expect(find.text('الملف الشخصي'), findsOneWidget);
+    expect(find.text('طالب جديد'), findsOneWidget);
+    expect(DemoAccounts.signIn(mail, 'second123'), isTrue);
+  });
+
   testWidgets(
     'Recovery code leads to the shared password form and enforces the rules',
     (t) async {

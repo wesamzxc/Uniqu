@@ -240,8 +240,9 @@ class _UniquState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Center(child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'جديد على يونكيو؟',
@@ -270,7 +271,7 @@ class _UniquState extends State<LoginScreen> {
                               ),
                             ),
                         ],
-                      ),
+                      )),
                       const SizedBox(height: 24),
                     ],
                   ),

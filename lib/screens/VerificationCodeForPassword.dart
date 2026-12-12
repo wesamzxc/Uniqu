@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../account/demo_accounts.dart';
 import '../account/account_screens.dart';
 import 'package:flutter/services.dart';
+import '../account/verification_digits.dart';
 
 class VerificationCodeForPassword extends StatefulWidget {
   const VerificationCodeForPassword({super.key, this.email = ''});
@@ -81,10 +82,7 @@ class _VerificationCodeForPasswordState
   void _onChanged(int index, String value) {
     if (_hasError) setState(() => _hasError = false);
 
-    // Move to the next box after typing a digit
-    if (value.isNotEmpty && index < _length - 1) {
-      _focusNodes[index + 1].requestFocus();
-    }
+    distributeVerificationDigits(index, value, _controllers, _focusNodes);
   }
 
   OutlineInputBorder _border(Color color, {double width = 1}) {
@@ -116,10 +114,7 @@ class _VerificationCodeForPasswordState
           focusNode: _focusNodes[index],
           textAlign: TextAlign.center,
           keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(1),
-          ],
+          inputFormatters: const [VerificationDigitsFormatter()],
           onChanged: (value) => _onChanged(index, value),
           style: const TextStyle(
             color: Colors.black,
@@ -191,7 +186,7 @@ class _VerificationCodeForPasswordState
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'أدخل الرمز المكوّن من ٤ أرقام المرسل إلى بريدك الجامعي.',
+                        'في النسخة التجريبية، أدخل الرمز ${DemoAccounts.code}.',
                         style: TextStyle(
                           color: _subtitle,
                           fontSize: 16,
