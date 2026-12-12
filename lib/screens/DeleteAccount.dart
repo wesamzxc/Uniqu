@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/password_field.dart';
 import '../account/demo_accounts.dart';
 
 class DeleteAccount extends StatefulWidget {
@@ -24,7 +25,6 @@ class _DeleteAccountState extends State<DeleteAccount> {
   final _passwordController = TextEditingController();
 
   String? _error;
-  bool _obscure = true;
   bool _busy = false;
 
   @override
@@ -273,9 +273,8 @@ class _DeleteAccountState extends State<DeleteAccount> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      TextField(
+                      PasswordField(
                         controller: _passwordController,
-                        obscureText: _obscure,
                         onChanged: (_) => _clearError(),
                         style: const TextStyle(
                           color: Colors.black,
@@ -295,17 +294,6 @@ class _DeleteAccountState extends State<DeleteAccount> {
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 18,
                             vertical: 16,
-                          ),
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: _subtitle,
-                              size: 20,
-                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/password_field.dart';
 import '../account/demo_accounts.dart';
 import '../account/account_layout.dart';
 import 'RegisterScreen.dart';
@@ -158,9 +159,8 @@ class _UniquState extends State<LoginScreen> {
                       const SizedBox(height: 24),
                       _label('كلمة المرور'),
                       const SizedBox(height: 8),
-                      TextField(
+                      PasswordField(
                         controller: _passwordController,
-                        obscureText: true,
                         onChanged: (_) => _clearError(),
                         style: const TextStyle(
                           color: Colors.black,

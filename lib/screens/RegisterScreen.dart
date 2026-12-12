@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/password_field.dart';
 import '../account/demo_accounts.dart';
 import 'VerificationCode.dart';
 class RegisterScreen extends StatefulWidget {
@@ -218,9 +219,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       // Password
                       _label('كلمة المرور'),
                       const SizedBox(height: 8),
-                      TextField(
+                      PasswordField(
                         controller: _passwordController,
-                        obscureText: true,
                         onChanged: (_) => _clearError(),
                         style: _inputStyle,
                         decoration: _fieldDecoration('أنشئ كلمة مرور قوية'),
@@ -232,9 +232,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       // Confirm password
                       _label('تأكيد كلمة المرور'),
                       const SizedBox(height: 8),
-                      TextField(
+                      PasswordField(
                         controller: _confirmController,
-                        obscureText: true,
                         onChanged: (_) => _clearError(),
                         style: _inputStyle,
                         decoration: _fieldDecoration('أعد إدخال كلمة المرور'),
