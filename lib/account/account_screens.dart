@@ -222,6 +222,7 @@ class _NewPasswordState extends State<NewPasswordScreen> {
     return TextFormField(
       controller: first ? password : confirm,
       obscureText: hidden,
+      obscuringCharacter: '*',
       enableSuggestions: false,
       autocorrect: false,
       textInputAction: first ? TextInputAction.next : TextInputAction.done,
@@ -231,7 +232,7 @@ class _NewPasswordState extends State<NewPasswordScreen> {
         suffix: IconButton(
           tooltip: hidden ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
           icon: Icon(
-            hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
           ),
           onPressed: () => setState(() {
             if (first) {
