@@ -6,8 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'my_listings.dart';
 import 'hamburger_menu.dart';
-
-
+import 'select_category.dart';
 
 class AddListing extends StatefulWidget {
   const AddListing({super.key});
@@ -45,6 +44,7 @@ class _AddListingState extends State<AddListing> {
   final TextEditingController _phoneController = TextEditingController();
 
   String? _selectedCategory;
+  final GlobalKey _categoryKey = GlobalKey();
   String? _errorMessage;
   bool _isPublishing = false;
 
@@ -143,14 +143,11 @@ class _AddListingState extends State<AddListing> {
     _goToMyListings();
   }
 
-
   void _goToMyListings() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const MyListings()),
-  );
-}
-
-
+    );
+  }
 
   /// TODO: Connect this to your backend (create the listing and upload images).
   Future<void> _publishListingOnBackend({
@@ -165,10 +162,26 @@ class _AddListingState extends State<AddListing> {
     // (each XFile has a .path you can read the bytes from).
   }
 
-  void _onCategoryPressed() {
-    // TODO: Show your list of categories (for example in a bottom sheet) and
-    // store the chosen one:
-    // setState(() => _selectedCategory = chosenCategory);
+  Future<void> _onCategoryPressed() async {
+    FocusScope.of(context).unfocus();
+    if (MediaQuery.of(context).viewInsets.bottom > 0) {
+      // Wait for the keyboard to close so the button position is measured
+      // correctly.
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (!mounted) return;
+    }
+
+    // Measure where the category button is on the screen.
+    Rect? anchor;
+    final box = _categoryKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize) {
+      anchor = box.localToGlobal(Offset.zero) & box.size;
+    }
+
+    final category = await SelectCategory.show(context, anchorRect: anchor);
+    if (category != null && mounted) {
+      setState(() => _selectedCategory = category);
+    }
   }
 
   Future<void> _onAddImagePressed() async {
@@ -570,6 +583,7 @@ class _AddListingState extends State<AddListing> {
 
   Widget _buildCategorySelector() {
     return Material(
+      key: _categoryKey,
       color: _iconBox,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
