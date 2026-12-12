@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'my_listings.dart';
+import 'hamburger_menu.dart';
 
 
 
@@ -184,8 +185,8 @@ class _AddListingState extends State<AddListing> {
     setState(() => _images.removeAt(index));
   }
 
-  void _onTopButtonPressed() {
-    // TODO: Navigate back / to the screen this button should lead to.
+  void _onHamburgerMenuIconButtonPressed() {
+    HamburgerMenu.show(context);
   }
 
   // ---------------------------------------------------------------------------
@@ -318,7 +319,7 @@ class _AddListingState extends State<AddListing> {
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: _onTopButtonPressed,
+            onTap: _onHamburgerMenuIconButtonPressed,
             child: const SizedBox(
               width: 46,
               height: 46,

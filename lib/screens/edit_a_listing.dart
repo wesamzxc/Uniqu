@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'my_listings.dart'; // TODO: Adjust the path if your file lives elsewhere.
+import 'my_listings.dart';
+import 'hamburger_menu.dart';
 
 class EditListing extends StatefulWidget {
   const EditListing({super.key});
@@ -169,8 +170,8 @@ class _EditListingState extends State<EditListing> {
     setState(() => _newImages.removeAt(index));
   }
 
-  void _onTopButtonPressed() {
-    // TODO: Navigate back / to the screen this button should lead to.
+  void _onHamburgerMenuIconButtonPressed() {
+    HamburgerMenu.show(context);
   }
 
   // ---------------------------------------------------------------------------
@@ -301,7 +302,7 @@ class _EditListingState extends State<EditListing> {
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: _onTopButtonPressed,
+            onTap: _onHamburgerMenuIconButtonPressed,
             child: const SizedBox(
               width: 46,
               height: 46,
