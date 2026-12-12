@@ -380,9 +380,12 @@ class _AddListingState extends State<AddListing> {
           const double textWidth = 110;
           const double sectionGap = 12;
 
-          // Picked images come first (starting on the right in RTL), then the
-          // gray box. If there are many images, this row scrolls sideways.
-          final slotCount = _images.length + 1;
+          // The gray box is only shown while there are no picked images. Once
+          // the user adds a photo it disappears, and it comes back when every
+          // photo has been removed. Images start on the right in RTL, and the
+          // row scrolls sideways if there are many.
+          final showGraySlot = _images.isEmpty;
+          final slotCount = _images.length + (showGraySlot ? 1 : 0);
           final neededWidth = slotCount * slotWidth + (slotCount - 1) * slotGap;
           final maxWidth = constraints.maxWidth - textWidth - sectionGap;
           final slotsWidth = neededWidth < maxWidth ? neededWidth : maxWidth;
