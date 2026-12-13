@@ -1,8 +1,11 @@
-import '../screens/hamburger_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'demo_accounts.dart';
+import '../app_routes.dart';
+import '../screens/hamburger_menu.dart';
+
+export '../app_routes.dart';
 
 const accountBackground = Color(0xFFF4F7F0);
 const brand = Color(0xFF244834);
@@ -11,14 +14,10 @@ const primary = Color(0xFF384638);
 const paper = Color(0xFFFFFDF8);
 const danger = Color(0xFFA33930);
 const edge = Color(0xFFD2DBCD);
-const profileRoute = '/account';
-const listingsRoute = '/listings';
-const aboutRoute = '/account/about';
-const privacyRoute = '/account/privacy';
 
 void accountHome(BuildContext context) {
   Navigator.of(context).pushNamedAndRemoveUntil(
-    DemoAccounts.current == null ? '/' : profileRoute,
+    DemoAccounts.current == null ? loginRoute : profileRoute,
     (_) => false,
   );
 }

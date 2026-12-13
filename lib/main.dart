@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
-import 'account/account_layout.dart';
+import 'app_routes.dart';
 import 'account/account_screens.dart';
 import 'account/account_info.dart';
 import 'account/demo_accounts.dart';
 import 'screens/LoginScreen.dart';
+import 'screens/RegisterScreen.dart';
+import 'screens/ForgetPassword.dart';
+import 'screens/add_listing.dart';
+import 'screens/edit_a_listing.dart';
+import 'screens/homepage.dart';
 import 'screens/my_listings.dart';
 
 void main() {
@@ -23,12 +28,18 @@ class MainApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF202020),
       ),
 
-      home: const LoginScreen(),
+      initialRoute: DemoAccounts.current == null ? loginRoute : profileRoute,
       routes: {
+        loginRoute: (_) => const LoginScreen(),
+        registerRoute: (_) => const RegisterScreen(),
+        forgotPasswordRoute: (_) => const ForgetPassword(),
         profileRoute: (_) => DemoAccounts.current == null
             ? const LoginScreen()
             : const ProfileScreen(),
-        listingsRoute: (_) => const MyListings(),
+        marketRoute: (_) => const HomePage(),
+        myListingsRoute: (_) => const MyListings(),
+        addListingRoute: (_) => const AddListing(),
+        editListingRoute: (_) => const EditListing(),
         aboutRoute: (_) => const AccountInfo(),
         privacyRoute: (_) => const AccountInfo(privacy: true),
       },

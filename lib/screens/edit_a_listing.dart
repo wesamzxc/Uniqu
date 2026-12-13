@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'my_listings.dart';
+import '../app_routes.dart';
 import 'hamburger_menu.dart';
 
 class EditListing extends StatefulWidget {
@@ -30,7 +30,8 @@ class _EditListingState extends State<EditListing> {
   // Error messages
   static const String _nameEmptyError = 'يرجى كتابة اسم المنتج';
   static const String _priceEmptyError = 'يرجى تحديد سعر للمنتج';
-  static const String _priceInvalidError = 'يجب أن تكون القيمة المدخلة أعلى من 0';
+  static const String _priceInvalidError =
+      'يجب أن تكون القيمة المدخلة أعلى من 0';
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
@@ -51,8 +52,7 @@ class _EditListingState extends State<EditListing> {
     // TODO: Fill these from the listing being edited (loaded from your backend).
     _nameController.text = 'للبيع مجموعة أردوينو Arduino Uno كامل';
     _priceController.text = '150';
-    _descriptionController.text =
-        'طقم أردوينو مع مجموعة كبيرة من القطع والملحقات، مناسب للمشاريع الإلكترونية والتطبيقات العملية والتجارب التعليمية.';
+    _descriptionController.text = 'طقم أردوينو مع مجموعة كبيرة من القطع والملحقات، مناسب للمشاريع الإلكترونية والتطبيقات العملية والتجارب التعليمية.';
   }
 
   @override
@@ -134,9 +134,8 @@ class _EditListingState extends State<EditListing> {
   }
 
   void _goToMyListings() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MyListings()),
-    );
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
   }
 
   /// TODO: Connect this to your backend (update the listing).
@@ -307,10 +306,8 @@ class _EditListingState extends State<EditListing> {
               width: 46,
               height: 46,
               child: Center(
-                // TODO: The Figma icon came through empty. Replace with the icon
-                // from your design.
                 child: Icon(
-                  Icons.arrow_forward_rounded,
+                  Icons.menu,
                   size: 24,
                   color: _primaryGreen,
                   textDirection: TextDirection.ltr,
@@ -472,11 +469,7 @@ class _EditListingState extends State<EditListing> {
                   color: Colors.black54,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.close,
-                  size: 14,
-                  color: Colors.white,
-                ),
+                child: const Icon(Icons.close, size: 14, color: Colors.white),
               ),
             ),
           ),
@@ -534,7 +527,10 @@ class _EditListingState extends State<EditListing> {
         ),
         filled: true,
         fillColor: _fieldBackground,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 11,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
@@ -598,9 +594,7 @@ class _EditListingState extends State<EditListing> {
       style: TextButton.styleFrom(
         foregroundColor: _red,
         minimumSize: const Size.fromHeight(48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       child: const Text(
         'حذف الإعلان',
