@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:uniqu/account/account_screens.dart';
 import 'package:uniqu/account/demo_accounts.dart';
+import 'package:uniqu/reusable_widgets/login_card.dart';
 import 'package:uniqu/screens/DeleteAccount.dart';
 import 'package:uniqu/screens/LoginScreen.dart';
 import 'package:uniqu/screens/RegisterScreen.dart';
-import 'package:uniqu/widgets/login_card.dart';
 
 void main() {
   final screens = [

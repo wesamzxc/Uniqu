@@ -92,7 +92,8 @@ class SelectCategory extends StatelessWidget {
     final media = MediaQuery.of(context);
     final screen = media.size;
 
-    final naturalHeight = _categories.length * _itemHeight +
+    final naturalHeight =
+        _categories.length * _itemHeight +
         2 * _cardPadding +
         2 * _cardBorderWidth;
     final spaceAbove = anchor.top - media.padding.top - _gapToAnchor;
@@ -160,9 +161,7 @@ class SelectCategory extends StatelessWidget {
         minimumSize: const Size.fromHeight(_itemHeight),
         padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 6, 0),
         alignment: AlignmentDirectional.centerStart,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(9),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
       ),
       child: Text(
         category,

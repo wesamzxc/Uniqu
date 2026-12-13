@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'demo_accounts.dart';
+import '../account/demo_accounts.dart';
 import '../app_routes.dart';
-import '../screens/hamburger_menu.dart';
+import 'hamburger_menu.dart';
+import 'uniqu_wordmark.dart';
 
 export '../app_routes.dart';
 
@@ -116,14 +117,10 @@ class AccountLayout extends StatelessWidget {
                           const SizedBox(width: 48),
                         TextButton(
                           onPressed: () => accountHome(context),
-                          child: const Text(
-                            'Uniqu',
-                            style: TextStyle(
-                              fontFamily: 'Roboto',
-                              fontSize: 27,
-                              fontWeight: FontWeight.bold,
-                              color: brand,
-                            ),
+                          child: const UniquWordmark(
+                            color: brand,
+                            size: 27,
+                            fontFamily: 'Roboto',
                           ),
                         ),
                       ],

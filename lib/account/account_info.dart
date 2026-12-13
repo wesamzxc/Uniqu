@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'account_layout.dart';
+import '../reusable_widgets/account_layout.dart';
 
 class AccountInfo extends StatelessWidget {
   const AccountInfo({super.key, this.privacy = false});

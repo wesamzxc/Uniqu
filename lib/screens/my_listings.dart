@@ -1,30 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
-
-import 'hamburger_menu.dart';
+import '../reusable_widgets/listing_page.dart';
+import '../reusable_widgets/primary_action_button.dart';
 
 class MyListings extends StatelessWidget {
   const MyListings({super.key});
 
   // Colors from the design
-  static const Color _background = Color(0xFFF4F7F0);
   static const Color _primaryGreen = Color(0xFF274833);
-  static const Color _divider = Color(0xFFD2DBCD);
   static const Color _iconBox = Color(0xFFE8EDDF);
   static const Color _cardBackground = Color(0xFFFFFDF7);
   static const Color _cardTitle = Color(0xFF242B24);
   static const Color _cardPrice = Color(0xFF586656);
-  static const Color _buttonBackground = Color(0xFF384638);
 
   // TODO: Replace with real data from your backend (list of the user's listings).
   static const String _sampleTitle = 'للبيع مجموعة أردوينو Arduino Uno كامل';
   static const String _samplePrice = '١٥٠ ريال';
   static const String _sampleImageUrl = 'https://placehold.co/93x75';
-
-  void _onHamburgerMenuIconButtonPressed(BuildContext context) {
-    HamburgerMenu.show(context);
-  }
 
   void _onAddListingPressed(BuildContext context) {
     Navigator.of(context).pushNamed(addListingRoute);
@@ -37,109 +30,37 @@ class MyListings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: _background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 5, 20, 7),
-                child: _buildHeader(context),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Divider(height: 1, thickness: 1, color: _divider),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'إعلاناتي',
-                        textAlign: TextAlign.start,
-                        style: TextStyle(
-                          color: _primaryGreen,
-                          fontSize: 29,
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.w700,
-                          height: 1.40,
-                        ),
-                      ),
-                      const SizedBox(height: 70),
-                      const Text(
-                        'معروض للبيع',
-                        textAlign: TextAlign.start,
-                        style: TextStyle(
-                          color: _primaryGreen,
-                          fontSize: 18,
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.w700,
-                          height: 1.40,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      // TODO: Build this from your listings list (e.g. a loop over
-                      // the data returned by the backend) instead of one sample card.
-                      _buildListingCard(
-                        context,
-                        title: _sampleTitle,
-                        price: _samplePrice,
-                        imageUrl: _sampleImageUrl,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: _buildAddButton(context),
-              ),
-            ],
-          ),
+    return ListingPage(
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
+      footer: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: PrimaryActionButton.listing(
+          label: 'إضافة إعلان جديد',
+          onPressed: () => _onAddListingPressed(context),
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    // In RTL the first child sits on the right; the logo stays on the left.
-    return Row(
+      title: 'إعلاناتي',
       children: [
-        Material(
-          color: _iconBox,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => _onHamburgerMenuIconButtonPressed(context),
-            child: const SizedBox(
-              width: 46,
-              height: 46,
-              child: Center(
-                child: Icon(
-                  Icons.menu,
-                  size: 24,
-                  color: _primaryGreen,
-                  textDirection: TextDirection.ltr,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const Spacer(),
+        const SizedBox(height: 70),
         const Text(
-          'Uniqu',
-          textDirection: TextDirection.ltr,
+          'معروض للبيع',
+          textAlign: TextAlign.start,
           style: TextStyle(
             color: _primaryGreen,
-            fontSize: 25,
-            fontFamily: 'Inter',
+            fontSize: 18,
+            fontFamily: 'Tajawal',
             fontWeight: FontWeight.w700,
             height: 1.40,
           ),
+        ),
+        const SizedBox(height: 18),
+        // TODO: Build this from your listings list (e.g. a loop over
+        // the data returned by the backend) instead of one sample card.
+        _buildListingCard(
+          context,
+          title: _sampleTitle,
+          price: _samplePrice,
+          imageUrl: _sampleImageUrl,
         ),
       ],
     );
@@ -215,45 +136,6 @@ class MyListings extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddButton(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x26212B1E),
-            blurRadius: 7,
-            offset: Offset(0, 3),
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: () => _onAddListingPressed(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _buttonBackground,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-        child: const Text(
-          'إضافة إعلان جديد',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontFamily: 'Tajawal',
-            fontWeight: FontWeight.w700,
-            height: 1.40,
           ),
         ),
       ),

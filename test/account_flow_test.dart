@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:uniqu/account/demo_accounts.dart';
 import 'package:uniqu/main.dart';
 import 'package:uniqu/screens/homepage.dart';
+import 'package:uniqu/screens/VerificationCode.dart';
 import 'package:uniqu/screens/VerificationCodeForPassword.dart';
 
 void main() {
@@ -101,6 +102,49 @@ void main() {
       expect(DemoAccounts.signIn(mail, 'Student123'), isTrue);
     },
   );
+
+  testWidgets('Registration rejects invalid codes and opens the new profile', (
+    tester,
+  ) async {
+    const newEmail = 's440000002@st.uqu.edu.sa';
+    addTearDown(() {
+      DemoAccounts.students.remove(newEmail);
+      DemoAccounts.current = null;
+    });
+    await tester.pumpWidget(const MainApp());
+    testerNavigator(tester).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const VerificationCode(
+          email: newEmail,
+          name: 'طالب جديد',
+          password: 'Student123',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, '1');
+    await tap(tester, find.text('تأكيد ودخول'));
+    expect(find.text('رمز التحقق خاطئ'), findsOneWidget);
+    expect(DemoAccounts.find(newEmail), isNull);
+
+    await tap(tester, find.text('إعادة إرسال الرمز'));
+    expect(find.text('رمز التحقق خاطئ'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+      isEmpty,
+    );
+
+    for (var i = 0; i < DemoAccounts.code.length; i++) {
+      await tester.enterText(
+        find.byType(TextField).at(i),
+        DemoAccounts.code[i],
+      );
+    }
+    await tap(tester, find.text('تأكيد ودخول'));
+    expect(find.text('طالب جديد'), findsOneWidget);
+    expect(find.text(newEmail), findsOneWidget);
+  });
 }
 
 NavigatorState testerNavigator(WidgetTester tester) =>
