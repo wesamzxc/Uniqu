@@ -382,7 +382,7 @@ class _DeleteAccountState extends State<DeleteAccount> {
                             backgroundColor: _danger,
                             foregroundColor: Colors.white,
                             disabledBackgroundColor:
-                                _danger.withOpacity(0.6),
+                                _danger.withValues(alpha: 0.6),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
