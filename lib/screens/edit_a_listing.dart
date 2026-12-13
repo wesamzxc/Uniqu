@@ -21,6 +21,7 @@ class _EditListingState extends State<EditListing> {
   static const Color _mutedGreen = Color(0xFF586656);
   static const Color _divider = Color(0xFFD2DBCD);
   static const Color _iconBox = Color(0xFFE8EDDF);
+  static const Color _imageBox = Color(0xFFEBF1E6);
   static const Color _fieldBackground = Color(0xFFFFFDF7);
   static const Color _fieldBorder = Color(0xFF9BAF94);
   static const Color _plusColor = Color(0xFF586E53);
@@ -42,6 +43,9 @@ class _EditListingState extends State<EditListing> {
 
   final ImagePicker _imagePicker = ImagePicker();
   final List<XFile> _newImages = [];
+
+  // False once the user removes the listing's current image.
+  bool _hasExistingImage = true;
 
   // TODO: Replace with the real listing image from your backend.
   static const String _imageUrl = 'https://placehold.co/70x68';
@@ -122,6 +126,7 @@ class _EditListingState extends State<EditListing> {
         price: _parsePrice()!,
         description: _descriptionController.text.trim(),
         newImages: List<XFile>.of(_newImages),
+        removeExistingImage: !_hasExistingImage,
       );
     } finally {
       if (mounted) {
@@ -144,9 +149,11 @@ class _EditListingState extends State<EditListing> {
     required double price,
     required String description,
     required List<XFile> newImages,
+    required bool removeExistingImage,
   }) async {
     // TODO: Send the updated name, price and description to your backend and
     // upload `newImages` (each XFile has a .path you can read the bytes from).
+    // If `removeExistingImage` is true, also delete the listing's current image.
   }
 
   void _onDeletePressed() {
@@ -167,6 +174,10 @@ class _EditListingState extends State<EditListing> {
 
   void _removeNewImage(int index) {
     setState(() => _newImages.removeAt(index));
+  }
+
+  void _removeExistingImage() {
+    setState(() => _hasExistingImage = false);
   }
 
   void _onHamburgerMenuIconButtonPressed() {
@@ -347,9 +358,13 @@ class _EditListingState extends State<EditListing> {
           const double textWidth = 110;
           const double sectionGap = 12;
 
-          // Picked images come first (starting on the right in RTL), then the
-          // gray box. If there are many images, this row scrolls sideways.
-          final slotCount = _newImages.length + 1;
+          // While there are no new photos, one slot is shown: the listing's
+          // current image (with a remove button), or, once it has been removed,
+          // an empty box with a photo icon. Adding a photo hides that slot, and
+          // it comes back when every new photo has been removed. Images start on
+          // the right in RTL, and the row scrolls sideways if there are many.
+          final showGraySlot = _newImages.isEmpty;
+          final slotCount = _newImages.length + (showGraySlot ? 1 : 0);
           final neededWidth = slotCount * slotWidth + (slotCount - 1) * slotGap;
           final maxWidth = constraints.maxWidth - textWidth - sectionGap;
           final slotsWidth = neededWidth < maxWidth ? neededWidth : maxWidth;
@@ -369,7 +384,9 @@ class _EditListingState extends State<EditListing> {
                     if (index < _newImages.length) {
                       return _buildPickedImageSlot(index);
                     }
-                    return _buildGraySlot();
+                    return _hasExistingImage
+                        ? _buildExistingImageSlot()
+                        : _buildPlaceholderSlot();
                   },
                 ),
               ),
@@ -423,19 +440,69 @@ class _EditListingState extends State<EditListing> {
     );
   }
 
-  Widget _buildGraySlot() {
-    // The listing's current image (shown as a gray box while it loads or if
-    // it fails to load).
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(9),
-      child: SizedBox(
-        width: 70,
-        height: 68,
-        child: Image.network(
-          _imageUrl,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              const ColoredBox(color: _iconBox),
+  Widget _buildExistingImageSlot() {
+    // The listing's current image. It shows a gray box while it loads or if it
+    // can't load, and the user can remove it.
+    return SizedBox(
+      width: 70,
+      height: 68,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.network(
+                _imageUrl,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) =>
+                    progress == null ? child : const ColoredBox(color: _iconBox),
+                errorBuilder: (context, error, stackTrace) =>
+                    const ColoredBox(color: _iconBox),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: 2,
+            start: 2,
+            child: _buildRemoveButton(_removeExistingImage),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderSlot() {
+    // Shown when the listing has no image.
+    return Container(
+      width: 70,
+      height: 68,
+      decoration: BoxDecoration(
+        color: _imageBox,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      // TODO: The Figma icon came through empty. Replace with the icon
+      // from your design.
+      child: const Icon(
+        Icons.image_outlined,
+        size: 26,
+        color: _plusColor,
+      ),
+    );
+  }
+
+  Widget _buildRemoveButton(VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: const BoxDecoration(
+          color: Colors.black54,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.close,
+          size: 14,
+          color: Colors.white,
         ),
       ),
     );

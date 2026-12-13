@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../app_routes.dart';
+import 'my_listings.dart';
 import 'hamburger_menu.dart';
+import 'select_category.dart';
 
 class AddListing extends StatefulWidget {
   const AddListing({super.key});
@@ -33,8 +34,7 @@ class _AddListingState extends State<AddListing> {
   // Error messages
   static const String _nameEmptyError = 'يرجى كتابة اسم المنتج';
   static const String _priceEmptyError = 'يرجى تحديد سعر للمنتج';
-  static const String _priceInvalidError =
-      'يجب أن تكون القيمة المدخلة أعلى من 0';
+  static const String _priceInvalidError = 'يجب أن تكون القيمة المدخلة أعلى من 0';
   static const String _phoneEmptyError = 'يرجى ادخال رقم التواصل';
   static const String _phoneInvalidError = 'يجب ادخال الرقم بصيغة0500000000';
 
@@ -44,6 +44,7 @@ class _AddListingState extends State<AddListing> {
   final TextEditingController _phoneController = TextEditingController();
 
   String? _selectedCategory;
+  final GlobalKey _categoryKey = GlobalKey();
   String? _errorMessage;
   bool _isPublishing = false;
 
@@ -143,8 +144,9 @@ class _AddListingState extends State<AddListing> {
   }
 
   void _goToMyListings() {
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const MyListings()),
+    );
   }
 
   /// TODO: Connect this to your backend (create the listing and upload images).
@@ -160,10 +162,26 @@ class _AddListingState extends State<AddListing> {
     // (each XFile has a .path you can read the bytes from).
   }
 
-  void _onCategoryPressed() {
-    // TODO: Show your list of categories (for example in a bottom sheet) and
-    // store the chosen one:
-    // setState(() => _selectedCategory = chosenCategory);
+  Future<void> _onCategoryPressed() async {
+    FocusScope.of(context).unfocus();
+    if (MediaQuery.of(context).viewInsets.bottom > 0) {
+      // Wait for the keyboard to close so the button position is measured
+      // correctly.
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (!mounted) return;
+    }
+
+    // Measure where the category button is on the screen.
+    Rect? anchor;
+    final box = _categoryKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize) {
+      anchor = box.localToGlobal(Offset.zero) & box.size;
+    }
+
+    final category = await SelectCategory.show(context, anchorRect: anchor);
+    if (category != null && mounted) {
+      setState(() => _selectedCategory = category);
+    }
   }
 
   Future<void> _onAddImagePressed() async {
@@ -319,8 +337,10 @@ class _AddListingState extends State<AddListing> {
               width: 46,
               height: 46,
               child: Center(
+                // TODO: The Figma icon came through empty. Replace with the icon
+                // from your design.
                 child: Icon(
-                  Icons.menu,
+                  Icons.arrow_forward_rounded,
                   size: 24,
                   color: _primaryGreen,
                   textDirection: TextDirection.ltr,
@@ -360,9 +380,12 @@ class _AddListingState extends State<AddListing> {
           const double textWidth = 110;
           const double sectionGap = 12;
 
-          // Picked images come first (starting on the right in RTL), then the
-          // gray box. If there are many images, this row scrolls sideways.
-          final slotCount = _images.length + 1;
+          // The gray box is only shown while there are no picked images. Once
+          // the user adds a photo it disappears, and it comes back when every
+          // photo has been removed. Images start on the right in RTL, and the
+          // row scrolls sideways if there are many.
+          final showGraySlot = _images.isEmpty;
+          final slotCount = _images.length + (showGraySlot ? 1 : 0);
           final neededWidth = slotCount * slotWidth + (slotCount - 1) * slotGap;
           final maxWidth = constraints.maxWidth - textWidth - sectionGap;
           final slotsWidth = neededWidth < maxWidth ? neededWidth : maxWidth;
@@ -446,7 +469,11 @@ class _AddListingState extends State<AddListing> {
       ),
       // TODO: The Figma icon came through empty. Replace with the icon
       // from your design.
-      child: const Icon(Icons.image_outlined, size: 26, color: _plusColor),
+      child: const Icon(
+        Icons.image_outlined,
+        size: 26,
+        color: _plusColor,
+      ),
     );
   }
 
@@ -478,7 +505,11 @@ class _AddListingState extends State<AddListing> {
                   color: Colors.black54,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close, size: 14, color: Colors.white),
+                child: const Icon(
+                  Icons.close,
+                  size: 14,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -536,10 +567,7 @@ class _AddListingState extends State<AddListing> {
         ),
         filled: true,
         fillColor: _fieldBackground,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 11,
-          vertical: 12,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
@@ -558,6 +586,7 @@ class _AddListingState extends State<AddListing> {
 
   Widget _buildCategorySelector() {
     return Material(
+      key: _categoryKey,
       color: _iconBox,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
