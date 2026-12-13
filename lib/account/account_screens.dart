@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../widgets/password_field.dart';
 
+import '../reusable_widgets/account_layout.dart';
+import '../reusable_widgets/password_field.dart';
 import '../screens/DeleteAccount.dart';
-import 'account_layout.dart';
 import 'demo_accounts.dart';
 
 void showAccountSuccess(BuildContext context, String message) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/market_listing.dart';
+import '../reusable_widgets/uniqu_wordmark.dart';
 
 const _background = Color(0xFFF4F7F0);
 const _green = Color(0xFF30412F);
@@ -140,16 +141,9 @@ class ListingDetails extends StatelessWidget {
           icon: const Icon(Icons.arrow_back),
         ),
         const Spacer(),
-        const Text(
-          'Uniqu',
-          textDirection: TextDirection.ltr,
+        const UniquWordmark(
+          fontFamily: 'Roboto',
           textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            color: Color(0xFF21452D),
-            fontFamily: 'Roboto',
-            fontSize: 30,
-            fontWeight: FontWeight.w700,
-          ),
         ),
       ],
     ),

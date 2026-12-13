@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../app_routes.dart';
 import '../models/market_listing.dart';
-import 'hamburger_menu.dart';
-import 'select_category.dart';
+import '../reusable_widgets/hamburger_menu.dart';
+import '../reusable_widgets/select_category.dart';
+import '../reusable_widgets/uniqu_wordmark.dart';
 
 const _background = Color(0xFFF4F7F0);
 const _green = Color(0xFF244B35);
@@ -276,16 +277,9 @@ class _HomePageState extends State<HomePage> {
         Semantics(
           label: 'سوق الطلاب',
           header: true,
-          child: const Text(
-            'Uniqu',
+          child: const UniquWordmark(
+            fontFamily: 'Roboto',
             textScaler: TextScaler.noScaling,
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              color: Color(0xFF21452D),
-              fontFamily: 'Roboto',
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-            ),
           ),
         ),
         Expanded(

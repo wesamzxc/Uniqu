@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../account/account_layout.dart';
+import 'account_layout.dart';
+import 'uniqu_wordmark.dart';
 
 class HamburgerMenu extends StatelessWidget {
   const HamburgerMenu({super.key, this.currentRoute});
@@ -104,17 +105,11 @@ class HamburgerMenu extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Uniqu',
+                    const UniquWordmark(
+                      color: _primaryGreen,
+                      size: 20,
+                      height: 1.4,
                       textAlign: TextAlign.center,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                        color: _primaryGreen,
-                        fontSize: 20,
-                        fontFamily: 'Inter',
-                        fontWeight: FontWeight.w700,
-                        height: 1.40,
-                      ),
                     ),
                     const SizedBox(height: 39),
                     Center(

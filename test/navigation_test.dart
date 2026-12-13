@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:uniqu/account/account_info.dart';
 import 'package:uniqu/account/account_screens.dart';
 import 'package:uniqu/account/demo_accounts.dart';
 import 'package:uniqu/app_routes.dart';
 import 'package:uniqu/main.dart';
-import 'package:uniqu/screens/LoginScreen.dart';
+import 'package:uniqu/reusable_widgets/hamburger_menu.dart';
 import 'package:uniqu/screens/add_listing.dart';
 import 'package:uniqu/screens/edit_a_listing.dart';
-import 'package:uniqu/screens/hamburger_menu.dart';
 import 'package:uniqu/screens/homepage.dart';
+import 'package:uniqu/screens/LoginScreen.dart';
 import 'package:uniqu/screens/my_listings.dart';
 
 void main() {

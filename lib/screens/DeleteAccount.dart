@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import '../widgets/password_field.dart';
+
 import '../account/demo_accounts.dart';
+import '../reusable_widgets/auth_page.dart';
+import '../reusable_widgets/password_field.dart';
 
 class DeleteAccount extends StatefulWidget {
   const DeleteAccount({super.key});
@@ -10,10 +12,8 @@ class DeleteAccount extends StatefulWidget {
 }
 
 class _DeleteAccountState extends State<DeleteAccount> {
-  static const Color _background = Color(0xFFF4F7F0);
   static const Color _brandGreen = Color(0xFF244834);
   static const Color _subtitle = Color(0xFF536454);
-  static const Color _divider = Color(0xFFD2DBCD);
   static const Color _fieldFill = Color(0xFFFFFDF8);
   static const Color _fieldBorder = Color(0xFFB8C8AD);
   static const Color _cardFill = Color(0xFFFFFEFB);
@@ -166,8 +166,7 @@ class _DeleteAccountState extends State<DeleteAccount> {
                         child: SizedBox(
                           height: 48,
                           child: ElevatedButton(
-                            onPressed: () =>
-                                Navigator.pop(dialogContext, true),
+                            onPressed: () => Navigator.pop(dialogContext, true),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: _danger,
                               foregroundColor: Colors.white,
@@ -205,235 +204,189 @@ class _DeleteAccountState extends State<DeleteAccount> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-      body: SafeArea(
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Column(
-            children: [
-              // Header: logo + divider
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: Column(
-                  children: [
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Uniqu',
-                        style: TextStyle(
-                          color: _brandGreen,
-                          fontSize: 27,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(height: 1, color: _divider),
-                  ],
-                ),
+    return AuthPage(
+      header: const AuthHeader(color: _brandGreen, logoSize: 27),
+      children: [
+        const SizedBox(height: 32),
+        const Text(
+          'تأكيد حذف الحساب',
+          style: TextStyle(
+            color: _brandGreen,
+            fontSize: 29,
+            fontFamily: 'Tajawal',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'للمتابعة، أدخل كلمة مرور حسابك الحالية.',
+          style: TextStyle(
+            color: _subtitle,
+            fontSize: 17,
+            fontFamily: 'Tajawal',
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        const SizedBox(height: 32),
+        const Text(
+          'كلمة المرور الحالية',
+          style: TextStyle(
+            color: _brandGreen,
+            fontSize: 16,
+            fontFamily: 'Tajawal',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        PasswordField(
+          controller: _passwordController,
+          onChanged: (_) => _clearError(),
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 16,
+            fontFamily: 'Tajawal',
+          ),
+          decoration: InputDecoration(
+            hintText: 'أدخل كلمة المرور',
+            hintStyle: const TextStyle(
+              color: _subtitle,
+              fontSize: 16,
+              fontFamily: 'Tajawal',
+              fontWeight: FontWeight.w400,
+            ),
+            filled: true,
+            fillColor: _fieldFill,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 16,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: _error != null ? _danger : _fieldBorder,
               ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: _error != null ? _danger : _brandGreen,
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
 
-              // Content (scrolls when the keyboard opens)
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 32),
-                      const Text(
-                        'تأكيد حذف الحساب',
-                        style: TextStyle(
-                          color: _brandGreen,
-                          fontSize: 29,
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'للمتابعة، أدخل كلمة مرور حسابك الحالية.',
-                        style: TextStyle(
-                          color: _subtitle,
-                          fontSize: 17,
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      const Text(
-                        'كلمة المرور الحالية',
-                        style: TextStyle(
-                          color: _brandGreen,
-                          fontSize: 16,
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      PasswordField(
-                        controller: _passwordController,
-                        onChanged: (_) => _clearError(),
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontFamily: 'Tajawal',
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'أدخل كلمة المرور',
-                          hintStyle: const TextStyle(
-                            color: _subtitle,
-                            fontSize: 16,
-                            fontFamily: 'Tajawal',
-                            fontWeight: FontWeight.w400,
-                          ),
-                          filled: true,
-                          fillColor: _fieldFill,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 16,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: _error != null ? _danger : _fieldBorder,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: _error != null ? _danger : _brandGreen,
-                              width: 1.5,
-                            ),
-                          ),
-                        ),
-                      ),
+        // Error message under the field
+        if (_error != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _error!,
+            style: const TextStyle(
+              color: _danger,
+              fontSize: 14,
+              fontFamily: 'Tajawal',
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
 
-                      // Error message under the field
-                      if (_error != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _error!,
-                          style: const TextStyle(
-                            color: _danger,
-                            fontSize: 14,
-                            fontFamily: 'Tajawal',
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-
-                      // Warning box
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: _warningFill,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: _warningBorder),
-                        ),
-                        child: const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.warning_amber_rounded,
-                                  color: _danger,
-                                  size: 20,
-                                ),
-                                SizedBox(width: 8),
-                                Text(
-                                  'حذف نهائي',
-                                  style: TextStyle(
-                                    color: _danger,
-                                    fontSize: 17,
-                                    fontFamily: 'Tajawal',
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'سيُحذف حسابك نهائيًا، ولن تتمكن من استرداده.',
-                              style: TextStyle(
-                                color: _warningText,
-                                fontSize: 16,
-                                fontFamily: 'Tajawal',
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-
-                      // Delete button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: _busy ? null : _onDeletePressed,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _danger,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor:
-                                _danger.withValues(alpha: 0.6),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Text(
-                            'حذف حسابي نهائيًا',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontFamily: 'Tajawal',
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Cancel button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: _cardFill,
-                            side: const BorderSide(color: _fieldBorder),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(11),
-                            ),
-                          ),
-                          child: const Text(
-                            'إلغاء',
-                            style: TextStyle(
-                              color: _brandGreen,
-                              fontSize: 16,
-                              fontFamily: 'Tajawal',
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
+        // Warning box
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: _warningFill,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _warningBorder),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: _danger, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'حذف نهائي',
+                    style: TextStyle(
+                      color: _danger,
+                      fontSize: 17,
+                      fontFamily: 'Tajawal',
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+                ],
+              ),
+              SizedBox(height: 8),
+              Text(
+                'سيُحذف حسابك نهائيًا، ولن تتمكن من استرداده.',
+                style: TextStyle(
+                  color: _warningText,
+                  fontSize: 16,
+                  fontFamily: 'Tajawal',
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 28),
+
+        // Delete button
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: ElevatedButton(
+            onPressed: _busy ? null : _onDeletePressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _danger,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: _danger.withValues(alpha: 0.6),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'حذف حسابي نهائيًا',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 17,
+                fontFamily: 'Tajawal',
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Cancel button
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: _cardFill,
+              side: const BorderSide(color: _fieldBorder),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+            ),
+            child: const Text(
+              'إلغاء',
+              style: TextStyle(
+                color: _brandGreen,
+                fontSize: 16,
+                fontFamily: 'Tajawal',
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
     );
   }
 }
