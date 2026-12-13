@@ -6,5 +6,6 @@ const marketRoute = '/market';
 const myListingsRoute = '/listings';
 const addListingRoute = '/listings/add';
 const editListingRoute = '/listings/edit';
+const listingDetailsRoute = '/market/listing';
 const registerRoute = '/register';
 const forgotPasswordRoute = '/forgot-password';

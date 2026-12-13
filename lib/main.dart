@@ -11,6 +11,8 @@ import 'screens/add_listing.dart';
 import 'screens/edit_a_listing.dart';
 import 'screens/homepage.dart';
 import 'screens/my_listings.dart';
+import 'models/market_listing.dart';
+import 'screens/listing_details.dart';
 
 void main() {
   runApp(const MainApp());
@@ -37,6 +39,12 @@ class MainApp extends StatelessWidget {
             ? const LoginScreen()
             : const ProfileScreen(),
         marketRoute: (_) => const HomePage(),
+        listingDetailsRoute: (context) {
+          final listing = ModalRoute.of(context)?.settings.arguments;
+          return ListingDetails(
+            listing: listing is MarketListing ? listing : null,
+          );
+        },
         myListingsRoute: (_) => const MyListings(),
         addListingRoute: (_) => const AddListing(),
         editListingRoute: (_) => const EditListing(),
