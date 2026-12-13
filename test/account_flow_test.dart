@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/account/demo_accounts.dart';
 import 'package:uniqu/main.dart';
+import 'package:uniqu/screens/homepage.dart';
 import 'package:uniqu/screens/VerificationCodeForPassword.dart';
 
 void main() {
@@ -44,7 +45,7 @@ void main() {
       expect(find.text('عبدالواحد محمد الحربي'), findsOneWidget);
       await tap(t, find.byTooltip('فتح القائمة'));
       await tap(t, find.text('سوق الطلاب'));
-      expect(find.text('سوق الطلاب'), findsOneWidget);
+      expect(find.byType(HomePage), findsOneWidget);
       await tap(t, find.byTooltip('فتح القائمة'));
       await tap(t, find.text('إعلاناتي'));
       await tap(t, find.byIcon(Icons.menu));
