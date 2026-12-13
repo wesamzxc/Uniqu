@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 
-import 'my_listings.dart';
+import '../account/account_layout.dart';
 
 class HamburgerMenu extends StatelessWidget {
-  const HamburgerMenu({super.key});
+  const HamburgerMenu({super.key, this.currentRoute});
+
+  final String? currentRoute;
 
   /// Opens the HamburgerMenu on top of the current screen. The route is not opaque,
   /// so the previous screen stays visible behind the dark overlay.
   static Future<void> show(BuildContext context) {
+    final currentRoute = ModalRoute.of(context)?.settings.name;
     return Navigator.of(context).push(
       PageRouteBuilder<void>(
         opaque: false,
-        pageBuilder: (context, animation, secondaryAnimation) => const HamburgerMenu(),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            HamburgerMenu(currentRoute: currentRoute),
       ),
     );
   }
@@ -33,36 +37,35 @@ class HamburgerMenu extends StatelessWidget {
   }
 
   void _onProfilePressed(BuildContext context) {
-    // TODO: Navigate to the "My account / Profile" screen once it exists.
+    _navigate(context, profileRoute);
   }
 
   void _onMarketPressed(BuildContext context) {
-    // TODO: Navigate to the "Students market" screen once it exists.
+    _navigate(context, marketRoute);
   }
 
   void _onMyListingsPressed(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MyListings()),
-  );
-}
+    _navigate(context, myListingsRoute);
+  }
+
+  void _navigate(BuildContext context, String route) {
+    if (route == currentRoute) {
+      Navigator.of(context).pop();
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(route, (_) => false);
+  }
 
   void _onAboutPressed(BuildContext context) {
-    // TODO: Navigate to the "About Uniqu / FAQ" screen once it exists.
+    _navigate(context, aboutRoute);
   }
 
   void _onTermsPressed(BuildContext context) {
-    // TODO: Navigate to the "Terms and privacy policy" screen once it exists.
+    _navigate(context, privacyRoute);
   }
 
   Future<void> _onLogoutPressed(BuildContext context) async {
-    await _signOutOnBackend();
-    // TODO: Navigate to the login screen once it exists (and clear the
-    // navigation history so the user can't go back).
-  }
-
-  /// TODO: Connect this to your backend (sign the user out).
-  Future<void> _signOutOnBackend() async {
-    // TODO: Call your backend / auth service to log the user out.
+    await confirmLogout(context);
   }
 
   @override

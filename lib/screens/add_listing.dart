@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'my_listings.dart';
+import '../app_routes.dart';
 import 'hamburger_menu.dart';
-
-
 
 class AddListing extends StatefulWidget {
   const AddListing({super.key});
@@ -35,7 +33,8 @@ class _AddListingState extends State<AddListing> {
   // Error messages
   static const String _nameEmptyError = 'يرجى كتابة اسم المنتج';
   static const String _priceEmptyError = 'يرجى تحديد سعر للمنتج';
-  static const String _priceInvalidError = 'يجب أن تكون القيمة المدخلة أعلى من 0';
+  static const String _priceInvalidError =
+      'يجب أن تكون القيمة المدخلة أعلى من 0';
   static const String _phoneEmptyError = 'يرجى ادخال رقم التواصل';
   static const String _phoneInvalidError = 'يجب ادخال الرقم بصيغة0500000000';
 
@@ -143,14 +142,10 @@ class _AddListingState extends State<AddListing> {
     _goToMyListings();
   }
 
-
   void _goToMyListings() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MyListings()),
-  );
-}
-
-
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
+  }
 
   /// TODO: Connect this to your backend (create the listing and upload images).
   Future<void> _publishListingOnBackend({
@@ -324,10 +319,8 @@ class _AddListingState extends State<AddListing> {
               width: 46,
               height: 46,
               child: Center(
-                // TODO: The Figma icon came through empty. Replace with the icon
-                // from your design.
                 child: Icon(
-                  Icons.arrow_forward_rounded,
+                  Icons.menu,
                   size: 24,
                   color: _primaryGreen,
                   textDirection: TextDirection.ltr,
@@ -453,11 +446,7 @@ class _AddListingState extends State<AddListing> {
       ),
       // TODO: The Figma icon came through empty. Replace with the icon
       // from your design.
-      child: const Icon(
-        Icons.image_outlined,
-        size: 26,
-        color: _plusColor,
-      ),
+      child: const Icon(Icons.image_outlined, size: 26, color: _plusColor),
     );
   }
 
@@ -489,11 +478,7 @@ class _AddListingState extends State<AddListing> {
                   color: Colors.black54,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.close,
-                  size: 14,
-                  color: Colors.white,
-                ),
+                child: const Icon(Icons.close, size: 14, color: Colors.white),
               ),
             ),
           ),
@@ -551,7 +536,10 @@ class _AddListingState extends State<AddListing> {
         ),
         filled: true,
         fillColor: _fieldBackground,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 11,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,

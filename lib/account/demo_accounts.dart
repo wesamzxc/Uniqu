@@ -10,8 +10,8 @@ class DemoStudent {
 class DemoAccounts {
   static const code = '7072';
   static final students = <String, DemoStudent>{
-    's440000000@st.uqu.edu.sa': DemoStudent(
-      's440000000@st.uqu.edu.sa',
+    's44@st.uqu.edu.sa': DemoStudent(
+      's44@st.uqu.edu.sa',
       'أحمد محمد الحربي',
       'campus1234',
       '0551234567',

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'demo_accounts.dart';
+import '../app_routes.dart';
+import '../screens/hamburger_menu.dart';
+
+export '../app_routes.dart';
 
 const accountBackground = Color(0xFFF4F7F0);
 const brand = Color(0xFF244834);
@@ -10,13 +14,10 @@ const primary = Color(0xFF384638);
 const paper = Color(0xFFFFFDF8);
 const danger = Color(0xFFA33930);
 const edge = Color(0xFFD2DBCD);
-const profileRoute = '/account';
-const aboutRoute = '/account/about';
-const privacyRoute = '/account/privacy';
 
 void accountHome(BuildContext context) {
   Navigator.of(context).pushNamedAndRemoveUntil(
-    DemoAccounts.current == null ? '/' : profileRoute,
+    DemoAccounts.current == null ? loginRoute : profileRoute,
     (_) => false,
   );
 }
@@ -78,7 +79,6 @@ class AccountLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final route = ModalRoute.of(context)?.settings.name;
     return Theme(
       data: ThemeData(
         fontFamily: 'UniquTajawal',
@@ -88,63 +88,6 @@ class AccountLayout extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: accountBackground,
-          drawer: menu
-              ? Drawer(
-                  backgroundColor: accountBackground,
-                  width: 220,
-                  child: SafeArea(
-                    child: Column(
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Text(
-                            'Uniqu',
-                            style: TextStyle(
-                              fontFamily: 'Roboto',
-                              color: brand,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 24,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView(
-                            children: [
-                              for (final entry in {
-                                profileRoute: 'الملف الشخصي',
-                                aboutRoute: 'عن Uniqu والأسئلة الشائعة',
-                                privacyRoute: 'الشروط وسياسة الخصوصية',
-                              }.entries)
-                                ListTile(
-                                  title: Text(entry.value),
-                                  selected: entry.key == route,
-                                  trailing: const Icon(Icons.chevron_left),
-                                  onTap: () {
-                                    final navigator = Navigator.of(context);
-                                    navigator.pop();
-                                    if (entry.key == route) return;
-                                    if (entry.key == profileRoute) {
-                                      accountHome(context);
-                                    } else {
-                                      navigator.pushNamed(entry.key);
-                                    }
-                                  },
-                                ),
-                            ],
-                          ),
-                        ),
-                        ListTile(
-                          textColor: danger,
-                          iconColor: danger,
-                          leading: const Icon(Icons.logout),
-                          title: const Text('تسجيل الخروج'),
-                          onTap: () => confirmLogout(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : null,
           body: AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle.dark,
             child: SafeArea(
@@ -159,7 +102,7 @@ class AccountLayout extends StatelessWidget {
                           Builder(
                             builder: (ctx) => IconButton.filledTonal(
                               tooltip: 'فتح القائمة',
-                              onPressed: () => Scaffold.of(ctx).openDrawer(),
+                              onPressed: () => HamburgerMenu.show(ctx),
                               icon: const Icon(Icons.menu, color: brand),
                             ),
                           )

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:uniqu/screens/edit_a_listing.dart';
-import 'add_listing.dart';
+
+import '../app_routes.dart';
 
 import 'hamburger_menu.dart';
-
 
 class MyListings extends StatelessWidget {
   const MyListings({super.key});
@@ -28,21 +27,13 @@ class MyListings extends StatelessWidget {
   }
 
   void _onAddListingPressed(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AddListing()),
-    );
+    Navigator.of(context).pushNamed(addListingRoute);
   }
 
   void _onListingPressed(BuildContext context) {
     // TODO: Pass the selected listing to the edit screen once it accepts data.
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const EditListing()),
-    );
-
+    Navigator.of(context).pushNamed(editListingRoute);
   }
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -128,10 +119,8 @@ class MyListings extends StatelessWidget {
               width: 46,
               height: 46,
               child: Center(
-                // TODO: The Figma icon came through empty. Replace with the icon
-                // from your design.
                 child: Icon(
-                  Icons.arrow_forward_rounded,
+                  Icons.menu,
                   size: 24,
                   color: _primaryGreen,
                   textDirection: TextDirection.ltr,
