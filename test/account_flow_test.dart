@@ -42,6 +42,14 @@ void main() {
       expect(find.text('تم تعديل بياناتك بنجاح'), findsOneWidget);
       await tap(t, find.text('الصفحة الرئيسية'));
       expect(find.text('عبدالواحد محمد الحربي'), findsOneWidget);
+      await tap(t, find.byTooltip('فتح القائمة'));
+      await tap(t, find.text('سوق الطلاب'));
+      expect(find.text('سوق الطلاب'), findsOneWidget);
+      await tap(t, find.byTooltip('فتح القائمة'));
+      await tap(t, find.text('إعلاناتي'));
+      await tap(t, find.byIcon(Icons.menu));
+      await tap(t, find.text('حسابي /\nالملف الشخصي'));
+      expect(find.text(mail), findsOneWidget);
       for (final item in [
         'عن Uniqu /\nالأسئلة الشائعة',
         'الشروط وسياسة\nالخصوصية',
