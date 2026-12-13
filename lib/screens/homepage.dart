@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_routes.dart';
+import '../models/market_listing.dart';
 import 'hamburger_menu.dart';
 import 'select_category.dart';
 
@@ -36,28 +37,36 @@ class _HomePageState extends State<HomePage> {
   // TODO: Load listings and category IDs from the backend.
   // These frontend fixtures match the four items in the Figma export.
   static const _listings = [
-    _MarketListing(
+    MarketListing(
       'كتاب Clean Code',
       '١٢٠ ريال',
       'الزاهر',
       'الكتب',
       Icons.menu_book_outlined,
     ),
-    _MarketListing(
+    MarketListing(
       'حاسبة كاسيو العلمية fx-82MS',
       '٦٠ ريال',
       'العابدية',
       'الأجهزة',
       Icons.calculate_outlined,
+      // Demo details supplied in the listing-details Figma export.
+      detailTitle:
+          'آلة حاسبة علمية من ماركة كاسيو Casio fx-82MS (الجيل الثاني)',
+      description: 'آلة حاسبة علمية من كاسيو، مستعملة بكرتونها الأصلي ولم تستخدم ومعها ملحقاتها.',
+      pickupLocation: 'العابدية - المحور الأكاديمي',
+      sellerName: 'عبدالواحد عمار',
+      sellerUniversity: 'جامعة أم القرى',
+      sellerPhone: '0549981224',
     ),
-    _MarketListing(
+    MarketListing(
       'حاسبة روكو الصغيرة',
       '٢٥ ريال',
       'الزاهر',
       'الأجهزة',
       Icons.calculate_outlined,
     ),
-    _MarketListing(
+    MarketListing(
       'مجموعة أردوينو Uno كاملة',
       '١٥٠ ريال',
       'العابدية',
@@ -78,7 +87,7 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  List<_MarketListing> get _filteredListings {
+  List<MarketListing> get _filteredListings {
     final query = _search.text.trim().toLowerCase();
     return _listings
         .where(
@@ -557,100 +566,89 @@ class _HomePageState extends State<HomePage> {
   );
 }
 
-class _MarketListing {
-  const _MarketListing(
-    this.title,
-    this.price,
-    this.branch,
-    this.category,
-    this.placeholder,
-  );
-  final String title;
-  final String price;
-  final String branch;
-  final String category;
-  final IconData placeholder;
-}
-
 class _ListingCard extends StatelessWidget {
   const _ListingCard({required this.listing});
-  final _MarketListing listing;
+  final MarketListing listing;
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Open a listing by its backend ID when the detail screen exists.
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Container(
+      child: Material(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: _paper,
-          border: Border.all(color: const Color(0xFFD6DFD1)),
+        color: _paper,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: Color(0xFFD6DFD1)),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // TODO: Display backend listing photos. The export contains only
-            // placehold.co URLs, not the actual product images.
-            Container(
-              height: 115,
-              color: const Color(0xFFE9EDDF),
-              child: Icon(
-                listing.placeholder,
-                color: const Color(0xFF9AAE8B),
-                size: 40,
+        child: InkWell(
+          onTap: () =>
+              Navigator.of(context)
+                  .pushNamed(listingDetailsRoute, arguments: listing),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // TODO: Display backend listing photos. The export contains only
+              // placehold.co URLs, not the actual product images.
+              Container(
+                height: 115,
+                color: const Color(0xFFE9EDDF),
+                child: Icon(
+                  listing.placeholder,
+                  color: const Color(0xFF9AAE8B),
+                  size: 40,
+                ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        listing.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF232C24),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          height: 1.29,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          listing.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF232C24),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            height: 1.29,
+                          ),
                         ),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            listing.branch,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              listing.branch,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: _muted,
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            listing.price,
                             style: const TextStyle(
-                              color: _muted,
-                              fontSize: 12,
+                              color: Color(0xFF234B30),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                               height: 1.4,
                             ),
                           ),
-                        ),
-                        Text(
-                          listing.price,
-                          style: const TextStyle(
-                            color: Color(0xFF234B30),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
