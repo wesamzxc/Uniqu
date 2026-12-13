@@ -44,8 +44,8 @@ void main() {
       await tap(t, find.text('الصفحة الرئيسية'));
       expect(find.text('عبدالواحد محمد الحربي'), findsOneWidget);
       for (final item in [
-        'عن Uniqu والأسئلة الشائعة',
-        'الشروط وسياسة الخصوصية',
+        'عن Uniqu /\nالأسئلة الشائعة',
+        'الشروط وسياسة\nالخصوصية',
       ]) {
         await tap(t, find.byTooltip('فتح القائمة'));
         await tap(t, find.text(item));

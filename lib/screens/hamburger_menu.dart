@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'my_listings.dart';
+import '../account/account_layout.dart';
 
 class HamburgerMenu extends StatelessWidget {
-  const HamburgerMenu({super.key});
+  const HamburgerMenu({super.key, this.sourceRoute});
+  final String? sourceRoute;
 
   /// Opens the HamburgerMenu on top of the current screen. The route is not opaque,
   /// so the previous screen stays visible behind the dark overlay.
   static Future<void> show(BuildContext context) {
+    final source = ModalRoute.of(context)?.settings.name;
     return Navigator.of(context).push(
       PageRouteBuilder<void>(
         opaque: false,
-        pageBuilder: (context, animation, secondaryAnimation) => const HamburgerMenu(),
+        pageBuilder: (context, animation, secondaryAnimation) => HamburgerMenu(sourceRoute: source),
       ),
     );
   }
@@ -32,37 +34,13 @@ class HamburgerMenu extends StatelessWidget {
     Navigator.of(context).maybePop();
   }
 
-  void _onProfilePressed(BuildContext context) {
-    // TODO: Navigate to the "My account / Profile" screen once it exists.
-  }
-
-  void _onMarketPressed(BuildContext context) {
-    // TODO: Navigate to the "Students market" screen once it exists.
-  }
-
-  void _onMyListingsPressed(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MyListings()),
-  );
-}
-
-  void _onAboutPressed(BuildContext context) {
-    // TODO: Navigate to the "About Uniqu / FAQ" screen once it exists.
-  }
-
-  void _onTermsPressed(BuildContext context) {
-    // TODO: Navigate to the "Terms and privacy policy" screen once it exists.
-  }
-
-  Future<void> _onLogoutPressed(BuildContext context) async {
-    await _signOutOnBackend();
-    // TODO: Navigate to the login screen once it exists (and clear the
-    // navigation history so the user can't go back).
-  }
-
-  /// TODO: Connect this to your backend (sign the user out).
-  Future<void> _signOutOnBackend() async {
-    // TODO: Call your backend / auth service to log the user out.
+  void _open(BuildContext context, String route) {
+    final navigator = Navigator.of(context);
+    if (route == sourceRoute) {
+      navigator.pop();
+    } else {
+      navigator.pushReplacementNamed(route);
+    }
   }
 
   @override
@@ -135,27 +113,27 @@ class HamburgerMenu extends StatelessWidget {
                     const SizedBox(height: 34),
                     _buildHamburgerMenuButton(
                       label: 'حسابي /\nالملف الشخصي',
-                      onPressed: () => _onProfilePressed(context),
+                      onPressed: () => _open(context, profileRoute),
                     ),
                     const SizedBox(height: 10),
                     _buildHamburgerMenuButton(
                       label: 'سوق الطلاب',
-                      onPressed: () => _onMarketPressed(context),
+                      onPressed: null,
                     ),
                     const SizedBox(height: 10),
                     _buildHamburgerMenuButton(
                       label: 'إعلاناتي',
-                      onPressed: () => _onMyListingsPressed(context),
+                      onPressed: () => _open(context, listingsRoute),
                     ),
                     const SizedBox(height: 10),
                     _buildHamburgerMenuButton(
                       label: 'عن Uniqu /\nالأسئلة الشائعة',
-                      onPressed: () => _onAboutPressed(context),
+                      onPressed: () => _open(context, aboutRoute),
                     ),
                     const SizedBox(height: 10),
                     _buildHamburgerMenuButton(
                       label: 'الشروط وسياسة\nالخصوصية',
-                      onPressed: () => _onTermsPressed(context),
+                      onPressed: () => _open(context, privacyRoute),
                     ),
                   ],
                 ),
@@ -165,7 +143,7 @@ class HamburgerMenu extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
               child: _buildHamburgerMenuButton(
                 label: 'تسجيل الخروج',
-                onPressed: () => _onLogoutPressed(context),
+                onPressed: () => confirmLogout(context),
                 isLogout: true,
               ),
             ),
@@ -177,7 +155,7 @@ class HamburgerMenu extends StatelessWidget {
 
   Widget _buildHamburgerMenuButton({
     required String label,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     bool isLogout = false,
   }) {
     final Color background = isLogout ? _logoutBackground : _buttonBackground;
