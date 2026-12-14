@@ -125,6 +125,8 @@ class ListingDetails extends StatelessWidget {
   }
 
   Widget _buildTitleAndPrice(BuildContext context, MarketListing item) {
+    final numericPrice = item.price.replaceAll('ريال', '').trim();
+
     final title = Semantics(
       header: true,
       child: Text(
@@ -138,49 +140,50 @@ class ListingDetails extends StatelessWidget {
       ),
     );
     final price = Container(
-      constraints: const BoxConstraints(minWidth: 110, minHeight: 66),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: context.colors.surfaceContainerHighest,
         border: Border.all(color: context.colors.outline),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(11),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'السعر',
-            style: TextStyle(
-              color: context.colors.onSurfaceVariant,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              height: 1.4,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: numericPrice,
+              style: TextStyle(
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: context.heading,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          Text(
-            item.price,
-            style: TextStyle(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: context.heading,
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
+            const TextSpan(text: ' '),
+            TextSpan(
+              text: 'ريال',
+              style: TextStyle(
+                color: context.colors.onSurfaceVariant,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+        textAlign: TextAlign.center,
       ),
     );
     if (MediaQuery.textScalerOf(context).scale(18) > 24) {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [title, const SizedBox(height: 12), price],
       );
     }
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(child: title),
-        const SizedBox(width: 8),
-        SizedBox(width: 110, child: price),
+        const SizedBox(width: 10),
+        price,
       ],
     );
   }
