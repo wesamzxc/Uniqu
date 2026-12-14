@@ -1,5 +1,47 @@
 import 'package:flutter/services.dart';
 
+const campusBranches = {
+  'abidiyah': 'العابدية',
+  'zahir': 'الزاهر',
+  'aziziyah': 'العزيزية',
+  'laith': 'الليث',
+  'qunfudhah': 'القنفذة',
+  'jumum': 'الجموم',
+  'adham': 'أضم',
+};
+
+String? branchIdForLabel(Object? label) {
+  for (final branch in campusBranches.entries) {
+    if (branch.value == label) return branch.key;
+  }
+  return null;
+}
+
+const listingCategories = {
+  'books': 'الكتب',
+  'supplies': 'المستلزمات',
+  'devices': 'الأجهزة',
+  'housing': 'السكن',
+  'personal': 'المقتنيات الشخصية',
+  'other': 'أخرى',
+};
+
+class ListingInput {
+  const ListingInput({
+    required this.title,
+    required this.priceHalalas,
+    required this.description,
+    required this.pickupLocation,
+    required this.branchId,
+  });
+
+  final String title;
+  final int priceHalalas;
+  final String description;
+  final String pickupLocation;
+  final String branchId;
+}
+
 String? validateListingName(String value) {
   if (value.trim().isEmpty) return 'يرجى كتابة اسم المنتج';
   if (!RegExp(r'\p{L}', unicode: true).hasMatch(value)) {
@@ -67,16 +109,27 @@ String toLatinDigits(String input) {
   return result;
 }
 
-double? parseListingPrice(String value) =>
-    double.tryParse(toLatinDigits(value.trim()));
+int? parsePriceHalalas(String text) {
+  final value = toLatinDigits(text.trim());
+  if (!RegExp(r'^(\d{1,8}(\.\d{0,2})?|\.\d{1,2})$').hasMatch(value)) {
+    return null;
+  }
+  final parts = value.split('.');
+  final whole = int.tryParse(parts.first) ?? 0;
+  final fraction = parts.length == 2
+      ? int.parse(parts.last.padRight(2, '0'))
+      : 0;
+  return whole * 100 + fraction;
+}
 
 String? validateListingFields(String name, String priceText) {
   final nameError = validateListingName(name);
   if (nameError != null) return nameError;
+  if (name.trim().length > 120) return 'اسم المنتج طويل جدًا';
   if (priceText.trim().isEmpty) return 'يرجى تحديد سعر للمنتج';
-  final price = parseListingPrice(priceText);
+  final price = parsePriceHalalas(priceText);
   if (price == null || price <= 0) {
-    return 'يجب أن تكون القيمة المدخلة أعلى من 0';
+    return 'أدخل سعرًا أعلى من 0 بمنزلتين عشريتين كحد أقصى';
   }
   return null;
 }

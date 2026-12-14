@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/main.dart';
-import 'package:uniqu/models/demo_accounts.dart';
 import 'package:uniqu/screens/add_listing.dart';
 import 'package:uniqu/screens/register_screen.dart';
 import 'package:uniqu/widgets/product_gallery.dart';
 import 'package:uniqu/widgets/hamburger_menu.dart';
 
-void main() {
-  tearDown(() => DemoAccounts.current = null);
+import 'support/test_backend.dart';
 
+void main() {
   Future<void> open(WidgetTester t, {bool loggedIn = true}) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    if (loggedIn) DemoAccounts.current = DemoAccounts.students.values.first;
-    await t.pumpWidget(const MainApp());
+    await t.pumpWidget(
+      MainApp(backend: TestBackend(signedIn: loggedIn, showSamples: true)),
+    );
     await t.pumpAndSettle();
   }
 
@@ -27,7 +27,9 @@ void main() {
   }
 
   testWidgets('Startup shows the brand then opens the login page', (t) async {
-    await t.pumpWidget(const MainApp(showSplash: true));
+    await t.pumpWidget(
+      MainApp(backend: TestBackend(signedIn: false), showSplash: true),
+    );
     final icon = find.image(const AssetImage('assets/images/app_icon.png'));
     expect(icon, findsOneWidget);
     expect(find.text('uniqu'), findsOneWidget);

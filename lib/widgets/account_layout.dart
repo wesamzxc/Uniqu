@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import 'hamburger_menu.dart';
 import 'uniqu_wordmark.dart';
 
@@ -33,7 +33,9 @@ class AccountLayout extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      if (menu || DemoAccounts.current != null)
+                      if (menu ||
+                          BackendScope.maybeOf(context)?.account?.verified ==
+                              true)
                         Builder(
                           builder: (ctx) => IconButton.filledTonal(
                             tooltip: 'فتح القائمة',

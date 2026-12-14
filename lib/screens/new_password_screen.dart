@@ -1,33 +1,51 @@
 import 'package:flutter/material.dart';
 
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../widgets/account_layout.dart';
 import '../widgets/password_field.dart';
 import 'account_success.dart';
 
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen(this.student, {super.key});
-  final DemoStudent student;
+  const NewPasswordScreen({super.key});
   @override
   State<NewPasswordScreen> createState() => _NewPasswordState();
 }
 
 class _NewPasswordState extends State<NewPasswordScreen> {
   final form = GlobalKey<FormState>();
+  final current = TextEditingController();
   final password = TextEditingController();
   final confirm = TextEditingController();
+  bool _busy = false;
+  String? _error;
   @override
   void dispose() {
+    current.dispose();
     password.dispose();
     confirm.dispose();
     super.dispose();
   }
 
-  void save() {
-    if (!form.currentState!.validate()) return;
-    widget.student.password = password.text;
-    showAccountSuccess(context, 'تم تعديل كلمة المرور');
+  Future<void> save() async {
+    if (_busy || !form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await BackendScope.of(context)
+          .changePassword(current.text, password.text);
+      if (mounted) showAccountSuccess(context, 'تم تعديل كلمة المرور');
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'تعذّر تعديل كلمة المرور. تحقق من كلمة المرور الحالية وحاول مجددًا.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Widget passwordField(bool first) {
@@ -64,6 +82,15 @@ class _NewPasswordState extends State<NewPasswordScreen> {
             subtitle: 'اختر كلمة مرور لحسابك ثم اكتبها مرة ثانية للتأكيد.',
           ),
           const SizedBox(height: 40),
+          const FieldLabel('كلمة المرور الحالية'),
+          PasswordField(
+            controller: current,
+            decoration: accountInput(context, 'أدخل كلمة المرور الحالية'),
+            textInputAction: TextInputAction.next,
+            validator: (value) =>
+                (value ?? '').isEmpty ? 'أدخل كلمة المرور الحالية' : null,
+          ),
+          const SizedBox(height: 24),
           const FieldLabel('كلمة المرور الجديدة'),
           passwordField(true),
           Padding(
@@ -80,7 +107,11 @@ class _NewPasswordState extends State<NewPasswordScreen> {
           const FieldLabel('تأكيد كلمة المرور'),
           passwordField(false),
           const SizedBox(height: 38),
-          AccountButton('حفظ كلمة المرور', save),
+          if (_error != null) Text(_error!),
+          if (_busy)
+            const Center(child: CircularProgressIndicator())
+          else
+            AccountButton('حفظ كلمة المرور', save),
         ],
       ),
     ),

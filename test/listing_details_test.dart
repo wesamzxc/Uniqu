@@ -8,6 +8,8 @@ import 'package:uniqu/models/market_listing.dart';
 import 'package:uniqu/screens/home_page.dart';
 import 'package:uniqu/screens/listing_details.dart';
 
+import 'support/test_backend.dart';
+
 void main() {
   for (final dark in [false, true]) {
     testWidgets(
@@ -63,7 +65,7 @@ void main() {
   }
 
   Future<NavigatorState> openMarket(WidgetTester tester) async {
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(MainApp(backend: TestBackend(showSamples: true)));
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );
@@ -80,7 +82,6 @@ void main() {
         ('كتاب Clean Code', '120 ريال', 'الزاهر', 'الكتب'),
         ('حاسبة كاسيو العلمية fx-82MS', '60 ريال', 'العابدية', 'الأجهزة'),
         ('حاسبة روكو الصغيرة', '25 ريال', 'الزاهر', 'الأجهزة'),
-        ('مجموعة أردوينو Uno كاملة', '150 ريال', 'العابدية', 'المستلزمات'),
       ]) {
         await tester.ensureVisible(find.text(title));
         await tester.tap(find.text(title));

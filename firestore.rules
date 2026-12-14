@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower().matches('^[^ @]+@uqu[.]edu[.]sa$');
+    }
+
+    function owner(uid) {
+      return verifiedStudent() && request.auth.uid == uid;
+    }
+
+    function profile(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function validProfile(data) {
+      return data.keys().hasAll(['displayName', 'phone', 'deleting'])
+        && data.keys().hasOnly(['displayName', 'phone', 'deleting'])
+        && data.displayName is string && data.displayName.size() > 0
+        && data.displayName.size() <= 120
+        && data.phone is string && data.phone.matches('^(05[0-9]{8})?$')
+        && data.deleting is bool;
+    }
+
+    function validPhoto(path, uid, listingId) {
+      return path is string
+        && path.matches('^listing-images/' + uid + '/' + listingId + '/[A-Za-z0-9]{20}$');
+    }
+
+    function validPhotos(paths, uid, listingId) {
+      return paths is list && paths.size() <= 4
+        && paths.toSet().size() == paths.size()
+        && (paths.size() < 1 || validPhoto(paths[0], uid, listingId))
+        && (paths.size() < 2 || validPhoto(paths[1], uid, listingId))
+        && (paths.size() < 3 || validPhoto(paths[2], uid, listingId))
+        && (paths.size() < 4 || validPhoto(paths[3], uid, listingId));
+    }
+
+    function validListing(data, listingId) {
+      let fields = ['sellerId', 'sellerName', 'title', 'priceHalalas', 'categoryId',
+        'branchId', 'description', 'pickupLocation', 'contactPhone', 'imagePaths',
+        'revision', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.priceHalalas is int && data.priceHalalas > 0 && data.priceHalalas <= 9999999999
+        && data.description is string && data.description.size() <= 3000
+        && data.pickupLocation is string && data.pickupLocation.size() <= 160
+        && data.contactPhone is string && data.contactPhone.matches('^05[0-9]{8}$')
+        && data.branchId in ['abidiyah', 'zahir', 'aziziyah', 'laith', 'qunfudhah', 'jumum', 'adham']
+        && data.categoryId in ['books', 'supplies', 'devices', 'housing', 'personal', 'other']
+        && validPhotos(data.imagePaths, data.sellerId, listingId)
+        && data.revision is int && data.revision >= 0
+        && data.createdAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && validProfile(request.resource.data)
+        && request.resource.data.deleting == false;
+      allow update: if owner(uid) && validProfile(request.resource.data)
+        && (resource.data.deleting == false
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
+            && request.resource.data.deleting == true);
+      allow delete: if owner(uid) && resource.data.deleting == true;
+    }
+
+    match /listings/{listingId} {
+      allow read: if verifiedStudent();
+      allow create: if listingId.matches('^[A-Za-z0-9]{20}$')
+        && owner(request.resource.data.sellerId)
+        && validListing(request.resource.data, listingId)
+        && profile(request.auth.uid).deleting == false
+        && request.resource.data.sellerName == profile(request.auth.uid).displayName
+        && request.resource.data.revision == 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if owner(resource.data.sellerId)
+        && profile(request.auth.uid).deleting == false
+        && validListing(request.resource.data, listingId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['title', 'priceHalalas', 'description', 'pickupLocation', 'branchId',
+           'imagePaths', 'revision', 'updatedAt'])
+        && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if owner(resource.data.sellerId);
+    }
+  }
+}

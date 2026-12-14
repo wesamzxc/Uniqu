@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../core/app_routes.dart';
+import '../data/marketplace_backend.dart';
 import '../widgets/auth_page.dart';
 import '../widgets/field_error.dart';
 import '../widgets/password_field.dart';
@@ -25,60 +27,40 @@ class _DeleteAccountState extends State<DeleteAccount> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
-  // Backend (to be connected later)
-  // ---------------------------------------------------------------------------
-
-  /// Checks that [password] is the current account's password.
-  Future<bool> _isPasswordCorrect(String password) async {
-    return DemoAccounts.current?.password == password;
-  }
-
-  /// Deletes the account and signs the user out.
-  Future<void> _deleteAccountAndSignOut() async {
-    DemoAccounts.removeCurrent();
-  }
-
-  // ---------------------------------------------------------------------------
-  // Actions
-  // ---------------------------------------------------------------------------
-
   Future<void> _onDeletePressed() async {
+    if (_busy) return;
     final password = _passwordController.text;
-
-    // Empty field
     if (password.isEmpty) {
       setState(() => _error = 'أدخل كلمة المرور للمتابعة');
       return;
     }
-
     setState(() {
       _error = null;
       _busy = true;
     });
-
-    final correct = await _isPasswordCorrect(password);
-    if (!mounted) return;
-
-    // Wrong password
-    if (!correct) {
-      setState(() {
-        _busy = false;
-        _error = 'كلمة المرور خاطئة';
-      });
-      return;
+    final backend = BackendScope.of(context);
+    try {
+      await backend.reauthenticate(password);
+      if (!mounted) return;
+      final confirmed = await _showConfirmDialog();
+      if (confirmed != true || !mounted) return;
+      await backend.deleteAccount();
+      if (mounted) accountHome(context);
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _error =
+            const {'wrong-password', 'invalid-credential'}.contains(error.code)
+            ? 'كلمة المرور خاطئة'
+            : 'تعذّر حذف الحساب. حاول مجددًا.',
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'تعذّر إكمال حذف الحساب. حاول مجددًا.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-
-    setState(() => _busy = false);
-
-    // Password is correct: show the confirmation dialog
-    final confirmed = await _showConfirmDialog();
-    if (confirmed != true || !mounted) return;
-
-    await _deleteAccountAndSignOut();
-    if (!mounted) return;
-
-    Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
   }
 
   void _clearError() {

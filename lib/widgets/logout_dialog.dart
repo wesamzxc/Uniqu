@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 
 Future<void> confirmLogout(BuildContext context) async {
   final yes = await showDialog<bool>(
@@ -43,7 +43,15 @@ Future<void> confirmLogout(BuildContext context) async {
     ),
   );
   if (yes == true && context.mounted) {
-    DemoAccounts.current = null;
-    accountHome(context);
+    try {
+      await BackendScope.of(context).signOut();
+      if (context.mounted) accountHome(context);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر تسجيل الخروج. حاول مجددًا.')),
+        );
+      }
+    }
   }
 }

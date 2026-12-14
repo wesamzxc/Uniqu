@@ -1,12 +1,13 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../widgets/auth_fields.dart';
 import '../widgets/auth_page.dart';
 import '../widgets/field_error.dart';
 import '../widgets/primary_action_button.dart';
-import 'verification_code.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -22,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmController = TextEditingController();
 
   String? _error;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -32,15 +34,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _sendCode() async {
+  Future<void> _register() async {
+    if (_busy) return;
     final name = _nameController.text.trim();
-    final email = _emailController.text.trim();
+    final email = _emailController.text.trim().toLowerCase();
     final password = _passwordController.text;
     final confirm = _confirmController.text;
 
     // Any empty field
     if (name.isEmpty || email.isEmpty || password.isEmpty || confirm.isEmpty) {
-      setState(() => _error = 'أكمل الاسم والبريد الجامعي وكلمتي المرور.');
+      setState(() => _error = 'أكمل الاسم والبريد الإلكتروني وكلمتي المرور.');
       return;
     }
 
@@ -57,19 +60,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    setState(() => _error = null);
-
-    if (DemoAccounts.find(email) != null) {
-      setState(() => _error = 'هذا البريد مسجّل مسبقًا');
+    if (!isAllowedEmail(email)) {
+      setState(() => _error = 'استخدم بريد جامعة أم القرى على uqu.edu.sa.');
       return;
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            VerificationCode(email: email, name: name, password: password),
-      ),
-    );
+    if (name.length > 120) {
+      setState(() => _error = 'اسم الطالب طويل جدًا');
+      return;
+    }
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await BackendScope.of(context).register(email, password, name);
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        verifyEmailRoute,
+        (_) => false,
+        arguments: true,
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _error = error.code == 'email-already-in-use'
+            ? 'هذا البريد مسجّل مسبقًا. يمكنك تسجيل الدخول أو استعادة كلمة المرور.'
+            : 'تعذّر إنشاء الحساب. حاول مجددًا.',
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _clearError() {
@@ -105,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'خلّنا ننشئ حسابك ببريدك الجامعي.',
+          'أنشئ حسابك ببريد جامعة أم القرى على uqu.edu.sa.',
           style: TextStyle(
             color: context.colors.onSurfaceVariant,
             fontSize: 14,
@@ -163,8 +183,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         // Button
         PrimaryActionButton(
           height: 54,
-          onPressed: _sendCode,
-          label: 'إرسال رمز التحقق',
+          onPressed: _busy ? null : _register,
+          label: 'إرسال رابط التحقق',
           icon: Icons.send_outlined,
           iconSize: 22,
           pinIconToLeft: true,
@@ -174,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         // Note under the button
         Center(
           child: Text(
-            'سنرسل رمزًا من أربعة أرقام إلى بريدك الجامعي.',
+            'سنرسل رابط التحقق إلى بريدك الإلكتروني.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.colors.onSurfaceVariant,

@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/core/app_routes.dart';
+import 'package:uniqu/data/marketplace_backend.dart';
 import 'package:uniqu/screens/add_listing.dart';
 import 'package:uniqu/screens/home_page.dart';
 import 'package:uniqu/widgets/hamburger_menu.dart';
 
+import 'support/test_backend.dart';
+
 void main() {
   Future<void> openMarket(WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: const HomePage(),
-        routes: {addListingRoute: (_) => const AddListing()},
+      BackendScope(
+        backend: TestBackend(showSamples: true),
+        child: MaterialApp(
+          home: const HomePage(),
+          routes: {addListingRoute: (_) => const AddListing()},
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -26,7 +32,7 @@ void main() {
     'Search, branch and category filters combine and can be cleared',
     (tester) async {
       await openMarket(tester);
-      expect(find.text('4 إعلانات'), findsOneWidget);
+      expect(find.text('3 إعلانات'), findsOneWidget);
 
       await tap(tester, find.text('أجهزة'));
       expect(find.text('2 إعلانات'), findsOneWidget);
@@ -42,7 +48,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('لا توجد إعلانات مطابقة'), findsOneWidget);
       await tap(tester, find.text('مسح البحث والفلاتر'));
-      expect(find.text('4 إعلانات'), findsOneWidget);
+      expect(find.text('3 إعلانات'), findsOneWidget);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
@@ -53,7 +59,7 @@ void main() {
       expect(find.text('كتاب Clean Code'), findsOneWidget);
       expect(find.text('1 إعلانات'), findsOneWidget);
       await tap(tester, find.byTooltip('مسح البحث'));
-      expect(find.text('4 إعلانات'), findsOneWidget);
+      expect(find.text('3 إعلانات'), findsOneWidget);
     },
   );
 
@@ -66,7 +72,7 @@ void main() {
     expect(find.text('لا توجد إعلانات مطابقة'), findsOneWidget);
     expect(find.text('السكن'), findsOneWidget);
     await tap(tester, find.text('الكل'));
-    expect(find.text('4 إعلانات'), findsOneWidget);
+    expect(find.text('3 إعلانات'), findsOneWidget);
   });
 
   testWidgets(
@@ -96,12 +102,12 @@ void main() {
         tester,
         find.widgetWithText(PopupMenuItem<String>, 'كل الفروع'),
       );
-      expect(find.text('4 إعلانات'), findsOneWidget);
+      expect(find.text('3 إعلانات'), findsOneWidget);
       await tap(tester, find.byTooltip('اختيار الفرع'));
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.expand_more), findsOneWidget);
-      expect(find.text('4 إعلانات'), findsOneWidget);
+      expect(find.text('3 إعلانات'), findsOneWidget);
     },
   );
 
@@ -135,13 +141,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(scale)),
-            child: child!,
+        BackendScope(
+          backend: TestBackend(showSamples: true),
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: const HomePage(),
           ),
-          home: const HomePage(),
         ),
       );
       await tester.pumpAndSettle();
