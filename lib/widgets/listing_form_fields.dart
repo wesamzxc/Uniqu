@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../models/listing_input.dart';
 import 'listing_field.dart';
 import 'listing_image_picker.dart';
 import 'listing_page.dart';
@@ -24,7 +26,7 @@ class ListingFormFields extends StatelessWidget {
   final TextEditingController description;
   final ValueChanged<String> onChanged;
   final List<String> images;
-  final ValueChanged<List<String>> onAdd;
+  final ValueChanged<List<XFile>> onAdd;
   final ValueChanged<int> onRemove;
   final bool editing;
 
@@ -39,7 +41,7 @@ class ListingFormFields extends StatelessWidget {
       final picked = await ImagePicker().pickMultiImage(imageQuality: 85);
       if (!context.mounted || picked.isEmpty) return;
       final remaining = maxPhotos - images.length;
-      onAdd([for (final image in picked.take(remaining)) image.path]);
+      onAdd(picked.take(remaining).toList());
       if (picked.length > remaining) {
         showListingFeedback(
           context,
@@ -88,6 +90,7 @@ class ListingFormFields extends StatelessWidget {
           labelGap: gap,
           controller: description,
           hint: editing ? 'وصف المنتج' : 'اكتب وصفًا للمنتج',
+          inputFormatters: [LengthLimitingTextInputFormatter(3000)],
           keyboardType: TextInputType.multiline,
           minLines: editing ? 4 : 7,
           maxLines: null,
@@ -95,4 +98,45 @@ class ListingFormFields extends StatelessWidget {
       ],
     );
   }
+}
+
+class ListingLocationFields extends StatelessWidget {
+  const ListingLocationFields({
+    super.key,
+    required this.location,
+    required this.branchId,
+    required this.onSelectBranch,
+  });
+
+  final TextEditingController location;
+  final String? branchId;
+  final ValueChanged<String?> onSelectBranch;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ListingField(
+        label: 'موقع الاستلام',
+        controller: location,
+        hint: 'اكتب موقع الاستلام (اختياري)',
+        inputFormatters: [LengthLimitingTextInputFormatter(160)],
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        initialValue: branchId,
+        isExpanded: true,
+        decoration: const InputDecoration(
+          labelText: 'الفرع',
+          border: OutlineInputBorder(),
+        ),
+        hint: const Text('اختر الفرع'),
+        items: [
+          for (final branch in campusBranches.entries)
+            DropdownMenuItem(value: branch.key, child: Text(branch.value)),
+        ],
+        onChanged: onSelectBranch,
+      ),
+    ],
+  );
 }

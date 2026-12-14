@@ -15,9 +15,13 @@ class MarketListing {
     this.sellerUniversity = '',
     this.sellerPhone = '',
     this.imageUrls = const [],
+    this.imagePaths = const [],
+    this.id = '',
+    this.revision = 0,
   });
 
-  // TODO: Map these fields and a stable listing ID from the listing API.
+  final String id;
+  final int revision;
   final String title;
   final String price;
   final String branch;
@@ -30,6 +34,7 @@ class MarketListing {
   final String sellerUniversity;
   final String sellerPhone;
   final List<String> imageUrls;
+  final List<String> imagePaths;
 }
 
 String listingPrice(double value) =>

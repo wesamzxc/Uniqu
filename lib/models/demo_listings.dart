@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'market_listing.dart';
 
-// TODO: Load listings and category IDs from the backend.
-// These frontend fixtures match the sample items in the Figma export.
+// Archived sample listings for future reuse. The app never loads these into the marketplace.
 const demoListings = [
   MarketListing(
     'كتاب Clean Code',

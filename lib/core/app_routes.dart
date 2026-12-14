@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 
 const loginRoute = '/';
 const profileRoute = '/account';
@@ -13,10 +13,16 @@ const editListingRoute = '/listings/edit';
 const listingDetailsRoute = '/market/listing';
 const registerRoute = '/register';
 const forgotPasswordRoute = '/forgot-password';
+const verifyEmailRoute = '/verify-email';
+
+String accountRoute(StudentAccount? account) {
+  if (account == null) return loginRoute;
+  return account.verified ? marketRoute : verifyEmailRoute;
+}
 
 void accountHome(BuildContext context) {
   Navigator.of(context).pushNamedAndRemoveUntil(
-    DemoAccounts.current == null ? loginRoute : marketRoute,
+    accountRoute(BackendScope.maybeOf(context)?.account),
     (_) => false,
   );
 }

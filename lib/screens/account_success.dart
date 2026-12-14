@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../widgets/account_layout.dart';
 
 void showAccountSuccess(BuildContext context, String message) {
@@ -47,7 +47,9 @@ class AccountSuccess extends StatelessWidget {
           ),
         ),
         AccountButton(
-          DemoAccounts.current == null ? 'تسجيل الدخول' : 'الصفحة الرئيسية',
+          BackendScope.maybeOf(context)?.account == null
+              ? 'تسجيل الدخول'
+              : 'الصفحة الرئيسية',
           () => accountHome(context),
         ),
       ],

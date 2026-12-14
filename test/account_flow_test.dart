@@ -1,22 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/main.dart';
-import 'package:uniqu/models/demo_accounts.dart';
+import 'package:uniqu/core/app_routes.dart';
 import 'package:uniqu/screens/home_page.dart';
-import 'package:uniqu/screens/verification_code.dart';
-import 'package:uniqu/screens/verification_code_for_password.dart';
+import 'package:uniqu/screens/verify_email.dart';
+
+import 'support/test_backend.dart';
 
 void main() {
-  const mail = 's440000000@st.uqu.edu.sa';
-  setUp(() {
-    DemoAccounts.current = null;
-    DemoAccounts.students[mail] = DemoStudent(
-      mail,
-      'أحمد محمد الحربي',
-      'campus1234',
-      '0551234567',
-    );
-  });
+  const mail = TestBackend.studentEmail;
+  late TestBackend backend;
+  setUp(() => backend = TestBackend(signedIn: false));
+
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target.last);
     await tester.tap(target.last);
@@ -24,7 +19,7 @@ void main() {
   }
 
   Future<void> login(WidgetTester t) async {
-    await t.pumpWidget(const MainApp());
+    await t.pumpWidget(MainApp(backend: backend));
     await t.enterText(find.byType(TextField).at(0), mail);
     await t.enterText(find.byType(TextField).at(1), 'campus1234');
     await tap(t, find.widgetWithText(ElevatedButton, 'تسجيل الدخول'));
@@ -66,10 +61,10 @@ void main() {
       await tap(t, find.byTooltip('فتح القائمة'));
       await tap(t, find.text('تسجيل الخروج'));
       await tap(t, find.text('إلغاء'));
-      expect(DemoAccounts.current, isNotNull);
+      expect(backend.account, isNotNull);
       await tap(t, find.text('تسجيل الخروج'));
       await tap(t, find.text('نعم'));
-      expect(DemoAccounts.current, isNull);
+      expect(backend.account, isNull);
       expect(
         find.widgetWithText(ElevatedButton, 'تسجيل الدخول'),
         findsOneWidget,
@@ -77,81 +72,57 @@ void main() {
       expect(testerNavigator(t).canPop(), isFalse);
     },
   );
+  testWidgets('Forgot password requests an email link', (tester) async {
+    await tester.pumpWidget(MainApp(backend: backend));
+    testerNavigator(tester).pushNamed(forgotPasswordRoute);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), mail);
+    await tap(tester, find.text('إرسال رابط الاستعادة'));
+    expect(backend.resetEmail, mail);
+    expect(find.textContaining('إذا كان البريد مرتبطًا بحساب'), findsOneWidget);
+  });
+
   testWidgets(
-    'Recovery code leads to the shared password form and enforces the rules',
-    (t) async {
-      await t.pumpWidget(const MainApp());
-      testerNavigator(t).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const VerificationCodeForPassword(email: mail),
-        ),
-      );
-      await t.pumpAndSettle();
-      for (var i = 0; i < 4; i++) {
-        await t.enterText(find.byType(TextField).at(i), DemoAccounts.code[i]);
+    'Registration waits for verification before opening the marketplace',
+    (tester) async {
+      const mail = 'new-student@uqu.edu.sa';
+      await tester.pumpWidget(MainApp(backend: backend));
+      testerNavigator(tester).pushNamed(registerRoute);
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextField);
+      for (final (index, value) in [
+        (0, 'طالب جديد'),
+        (1, mail),
+        (2, 'Student123'),
+        (3, 'Student123'),
+      ]) {
+        await tester.ensureVisible(fields.at(index));
+        await tester.enterText(fields.at(index), value);
       }
-      await tap(t, find.text('التحقق من الرمز'));
-      await t.enterText(find.byType(TextFormField).first, 'abc');
-      await tap(t, find.text('حفظ كلمة المرور'));
-      expect(find.text('كلمة المرور لا تحقق الشروط'), findsOneWidget);
-      await t.enterText(find.byType(TextFormField).first, 'Student123');
-      await t.enterText(find.byType(TextFormField).last, 'other123');
-      await tap(t, find.text('حفظ كلمة المرور'));
-      expect(find.text('كلمة المرور غير متطابقة'), findsOneWidget);
-      await t.enterText(find.byType(TextFormField).last, 'Student123');
-      await tap(t, find.text('حفظ كلمة المرور'));
-      expect(find.text('تم تعديل كلمة المرور'), findsOneWidget);
-      await tap(t, find.text('تسجيل الدخول'));
-      expect(DemoAccounts.signIn(mail, 'campus1234'), isFalse);
-      expect(DemoAccounts.signIn(mail, 'Student123'), isTrue);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tap(
+        tester,
+        find.widgetWithText(ElevatedButton, 'إرسال رابط التحقق'),
+      );
+      expect(backend.verificationsSent, 1);
+      expect(find.byType(VerifyEmail), findsOneWidget);
+      expect(find.textContaining('(Junk)'), findsOneWidget);
+      await tap(tester, find.text('تحقّقت من بريدي'));
+      expect(find.byType(HomePage), findsNothing);
+      await tap(tester, find.text('إعادة إرسال الرابط'));
+      expect(backend.verificationsSent, 2);
+
+      backend.verified = true;
+      await tap(tester, find.text('تحقّقت من بريدي'));
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.text('لا توجد إعلانات بعد'), findsOneWidget);
+      await tap(tester, find.byTooltip('فتح القائمة'));
+      await tap(tester, find.text('حسابي'));
+      expect(find.text('طالب جديد'), findsOneWidget);
+      expect(find.text(mail), findsOneWidget);
     },
   );
-
-  testWidgets('Registration rejects invalid codes and opens the new profile', (
-    tester,
-  ) async {
-    const newEmail = 's440000002@st.uqu.edu.sa';
-    addTearDown(() {
-      DemoAccounts.students.remove(newEmail);
-      DemoAccounts.current = null;
-    });
-    await tester.pumpWidget(const MainApp());
-    testerNavigator(tester).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const VerificationCode(
-          email: newEmail,
-          name: 'طالب جديد',
-          password: 'Student123',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).first, '1');
-    await tap(tester, find.text('تأكيد ودخول'));
-    expect(find.text('رمز التحقق خاطئ'), findsOneWidget);
-    expect(DemoAccounts.find(newEmail), isNull);
-
-    await tap(tester, find.text('إعادة إرسال الرمز'));
-    expect(find.text('رمز التحقق خاطئ'), findsNothing);
-    expect(
-      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
-      isEmpty,
-    );
-
-    for (var i = 0; i < DemoAccounts.code.length; i++) {
-      await tester.enterText(
-        find.byType(TextField).at(i),
-        DemoAccounts.code[i],
-      );
-    }
-    await tap(tester, find.text('تأكيد ودخول'));
-    expect(find.byType(HomePage), findsOneWidget);
-    await tap(tester, find.byTooltip('فتح القائمة'));
-    await tap(tester, find.text('حسابي'));
-    expect(find.text('طالب جديد'), findsOneWidget);
-    expect(find.text(newEmail), findsOneWidget);
-  });
 }
 
 NavigatorState testerNavigator(WidgetTester tester) =>

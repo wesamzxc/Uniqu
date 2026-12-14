@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../models/listing_input.dart';
 import '../widgets/account_layout.dart';
 import 'account_success.dart';
@@ -8,13 +8,15 @@ import 'new_password_screen.dart';
 
 class EditProfile extends StatefulWidget {
   const EditProfile(this.student, {super.key});
-  final DemoStudent student;
+  final StudentProfile student;
   @override
   State<EditProfile> createState() => _EditProfileState();
 }
 
 class _EditProfileState extends State<EditProfile> {
   final form = GlobalKey<FormState>();
+  bool _busy = false;
+  String? _error;
   late final name = TextEditingController(text: widget.student.name);
   late final phone = TextEditingController(
     text: formatPhone(
@@ -30,11 +32,21 @@ class _EditProfileState extends State<EditProfile> {
     super.dispose();
   }
 
-  void save() {
-    if (!form.currentState!.validate()) return;
-    widget.student.name = name.text.trim();
-    widget.student.phone = phone.text.replaceAll(' ', '');
-    showAccountSuccess(context, 'تم تعديل بياناتك بنجاح');
+  Future<void> save() async {
+    if (_busy || !form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await BackendScope.of(context)
+          .saveProfile(name.text.trim(), phone.text.replaceAll(' ', ''));
+      if (mounted) showAccountSuccess(context, 'تم تعديل بياناتك بنجاح');
+    } catch (_) {
+      if (mounted) setState(() => _error = 'تعذّر حفظ البيانات. حاول مجددًا.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -55,8 +67,11 @@ class _EditProfileState extends State<EditProfile> {
             controller: name,
             decoration: accountInput(context, 'أدخل الاسم الثلاثي'),
             textInputAction: TextInputAction.next,
-            validator: (v) =>
-                (v ?? '').trim().isEmpty ? 'أدخل اسم الطالب' : null,
+            validator: (v) {
+              final value = (v ?? '').trim();
+              if (value.isEmpty) return 'أدخل اسم الطالب';
+              return value.length > 120 ? 'اسم الطالب طويل جدًا' : null;
+            },
           ),
           const SizedBox(height: 32),
           const FieldLabel('رقم التواصل'),
@@ -78,12 +93,16 @@ class _EditProfileState extends State<EditProfile> {
             },
           ),
           const SizedBox(height: 56),
-          AccountButton('حفظ التعديلات', save),
+          if (_error != null) Text(_error!),
+          if (_busy)
+            const Center(child: CircularProgressIndicator())
+          else
+            AccountButton('حفظ التعديلات', save),
           TextButton(
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => NewPasswordScreen(widget.student),
+                builder: (_) => const NewPasswordScreen(),
               ),
             ),
             child: const Text('تعديل كلمة المرور'),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../models/listing_input.dart';
-import '../models/market_listing.dart';
 import '../widgets/field_error.dart';
 import '../widgets/listing_field.dart';
 import '../widgets/listing_form_fields.dart';
@@ -29,12 +29,16 @@ class _AddListingState extends State<AddListing> {
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
 
+  final _locationController = TextEditingController();
+  late String? _branchId = branchIdForLabel(
+    ModalRoute.of(context)?.settings.arguments,
+  );
   String? _selectedCategory;
   final GlobalKey _categoryKey = GlobalKey();
   String? _errorMessage;
   bool _isPublishing = false;
 
-  final List<String> _images = [];
+  final List<XFile> _images = [];
 
   @override
   void dispose() {
@@ -42,6 +46,7 @@ class _AddListingState extends State<AddListing> {
     _priceController.dispose();
     _descriptionController.dispose();
     _phoneController.dispose();
+    _locationController.dispose();
     super.dispose();
   }
 
@@ -67,6 +72,7 @@ class _AddListingState extends State<AddListing> {
       return _phoneInvalidError;
     }
 
+    if (_branchId == null) return 'يرجى اختيار الفرع';
     return null;
   }
 
@@ -89,60 +95,45 @@ class _AddListingState extends State<AddListing> {
       return;
     }
 
-    setState(() => _isPublishing = true);
+    setState(() {
+      _isPublishing = true;
+      _errorMessage = null;
+    });
     try {
-      final user = DemoAccounts.current;
-      if (user == null) {
-        showListingFeedback(context, "سجّل الدخول لنشر الإعلان");
-        return;
-      }
-      await _publishListingInSession(
-        user: user,
-        name: _nameController.text.trim(),
-        price: parseListingPrice(_priceController.text)!,
-        description: _descriptionController.text.trim(),
-        phone: _normalizedPhone,
-        category: _selectedCategory,
-        images: List<String>.of(_images),
+      await BackendScope.of(context).createListing(
+        ListingInput(
+          title: _nameController.text.trim(),
+          priceHalalas: parsePriceHalalas(_priceController.text)!,
+          description: _descriptionController.text.trim(),
+          pickupLocation: _locationController.text.trim(),
+          branchId: _branchId!,
+        ),
+        listingCategories.entries
+            .firstWhere(
+              (category) => category.value == (_selectedCategory ?? 'أخرى'),
+            )
+            .key,
+        _normalizedPhone,
+        List.of(_images),
+      );
+      if (!mounted) return;
+      showListingFeedback(context, 'تم نشر الإعلان');
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _errorMessage = switch (error) {
+          MarketplaceFailure(code: 'invalid-photo') =>
+            'استخدم صورة مدعومة بحجم 8 ميغابايت أو أقل.',
+          MarketplaceFailure(code: 'photo-upload') =>
+            'تعذّر رفع الصور. يمكنك المحاولة مجددًا أو النشر بدون صور.',
+          _ => 'تعذّر نشر الإعلان. حاول مجددًا.',
+        },
       );
     } finally {
-      if (mounted) {
-        setState(() => _isPublishing = false);
-      }
+      if (mounted) setState(() => _isPublishing = false);
     }
-
-    if (!mounted) return;
-    showListingFeedback(context, 'تم نشر الإعلان');
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
-  }
-
-  /// TODO: Connect this to your backend (create the listing and upload images).
-  Future<void> _publishListingInSession({
-    required DemoStudent user,
-    required String name,
-    required double price,
-    required String description,
-    required String phone,
-    required String? category,
-    required List<String> images,
-  }) async {
-    final branch = ModalRoute.of(context)?.settings.arguments as String?;
-    user.listings.insert(
-      0,
-      MarketListing(
-        name,
-        listingPrice(price),
-        branch ?? 'غير محدد',
-        category ?? 'أخرى',
-        Icons.image_outlined,
-        description: description,
-        sellerName: user.name,
-        sellerPhone: phone,
-        sellerUniversity: 'جامعة أم القرى',
-        imageUrls: images,
-      ),
-    );
   }
 
   Future<void> _onCategoryPressed() async {
@@ -180,7 +171,7 @@ class _AddListingState extends State<AddListing> {
       children: [
         const SizedBox(height: 25),
         ListingFormFields(
-          images: _images,
+          images: [for (final image in _images) image.path],
           onAdd: (paths) => setState(() => _images.addAll(paths)),
           onRemove: (index) => setState(() => _images.removeAt(index)),
           name: _nameController,
@@ -200,6 +191,15 @@ class _AddListingState extends State<AddListing> {
         ),
         const SizedBox(height: 23),
         _buildCategorySelector(),
+        const SizedBox(height: 12),
+        ListingLocationFields(
+          location: _locationController,
+          branchId: _branchId,
+          onSelectBranch: (id) => setState(() {
+            _branchId = id;
+            _errorMessage = null;
+          }),
+        ),
         const SizedBox(height: 16),
         PrimaryActionButton.listing(
           label: 'نشر الإعلان',

@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function verifiedStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower().matches('^[^ @]+@uqu[.]edu[.]sa$');
+    }
+
+    function owner(uid) {
+      return verifiedStudent() && request.auth.uid == uid;
+    }
+
+    match /listing-images/{uid}/{path=**} {
+      allow list: if owner(uid);
+    }
+
+    match /listing-images/{uid}/{listingId}/{photoId} {
+      allow get: if verifiedStudent();
+      allow create: if owner(uid)
+        && listingId.matches('^[A-Za-z0-9]{20}$') && photoId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.size > 0 && request.resource.size <= 8 * 1024 * 1024
+        && request.resource.contentType.matches('^image/(jpeg|png|gif|webp|heic)$');
+      allow delete: if owner(uid);
+    }
+  }
+}

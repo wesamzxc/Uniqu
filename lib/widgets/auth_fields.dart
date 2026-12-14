@@ -76,7 +76,7 @@ class UniversityEmailField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AuthFieldLabel('البريد الجامعي', recovery: recovery),
+      AuthFieldLabel('البريد الإلكتروني', recovery: recovery),
       const SizedBox(height: 8),
       TextField(
         controller: controller,
@@ -85,7 +85,7 @@ class UniversityEmailField extends StatelessWidget {
         style: authInputStyle(context, recovery: recovery),
         decoration: authInputDecoration(
           context,
-          recovery ? 'بريدك الجامعي' : 'بريدك الجامعي في جامعة أم القرى',
+          recovery ? 'بريدك الإلكتروني' : 'بريد جامعة أم القرى',
           recovery: recovery,
         ),
       ),

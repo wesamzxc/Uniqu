@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 
 class UniquWordmark extends StatelessWidget {
   const UniquWordmark({
@@ -77,7 +77,7 @@ class UniquWordmark extends StatelessWidget {
       ),
     );
     final route = ModalRoute.of(context)?.settings.name;
-    if (DemoAccounts.current == null ||
+    if (BackendScope.maybeOf(context)?.account?.verified != true ||
         route == loginRoute ||
         route == registerRoute ||
         route == marketRoute) {

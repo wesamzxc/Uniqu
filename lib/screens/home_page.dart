@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
-import '../models/demo_listings.dart';
+import '../data/marketplace_backend.dart';
+import '../models/listing_input.dart';
 import '../models/market_listing.dart';
 import '../widgets/hamburger_menu.dart';
 import '../widgets/listing_card.dart';
@@ -24,15 +24,7 @@ class _HomePageState extends State<HomePage> {
   bool _branchMenuOpen = false;
   String? _category;
 
-  static const _branches = [
-    'العابدية',
-    'الزاهر',
-    'العزيزية',
-    'الليث',
-    'القنفذة',
-    'الجموم',
-    'أضم',
-  ];
+  late final _market = BackendScope.of(context).watchMarket();
 
   static const _tabs = [
     (label: 'الكل', category: null),
@@ -47,13 +39,9 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  List<MarketListing> get _filteredListings {
+  List<MarketListing> _filterListings(List<MarketListing> listings) {
     final query = _search.text.trim().toLowerCase();
-    return <MarketListing>[
-          for (final student in DemoAccounts.students.values)
-            ...student.listings,
-          ...demoListings,
-        ]
+    return listings
         .where(
           (listing) =>
               (_branch == 'كل الفروع' || listing.branch == _branch) &&
@@ -70,8 +58,20 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final listings = _filteredListings;
+  Widget build(BuildContext context) => StreamBuilder<List<MarketListing>>(
+    stream: _market,
+    builder: (context, snapshot) => _buildMarket(
+      _filterListings(snapshot.data ?? const []),
+      loading: snapshot.connectionState == ConnectionState.waiting,
+      failed: snapshot.hasError,
+    ),
+  );
+
+  Widget _buildMarket(
+    List<MarketListing> listings, {
+    required bool loading,
+    required bool failed,
+  }) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -144,7 +144,15 @@ class _HomePageState extends State<HomePage> {
                           hasScrollBody: false,
                           child: Directionality(
                             textDirection: TextDirection.rtl,
-                            child: _buildEmptyState(),
+                            child: loading
+                                ? const Center(
+                                    child: CircularProgressIndicator(),
+                                  )
+                                : failed
+                                ? const Center(
+                                    child: Text('تعذّر تحميل الإعلانات.'),
+                                  )
+                                : _buildEmptyState(),
                           ),
                         )
                       else
@@ -257,7 +265,10 @@ class _HomePageState extends State<HomePage> {
                       _branchMenuOpen = false;
                     }),
                     itemBuilder: (_) => [
-                      for (final branch in ['كل الفروع', ..._branches])
+                      for (final branch in [
+                        'كل الفروع',
+                        ...campusBranches.values,
+                      ])
                         PopupMenuItem(
                           value: branch,
                           height: 38,
@@ -538,29 +549,35 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
+  bool get _hasFilters =>
+      _search.text.trim().isNotEmpty ||
+      _branch != 'كل الفروع' ||
+      _category != null;
+
   Widget _buildEmptyState() => Padding(
     padding: const EdgeInsets.all(24),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
-          Icons.search_off,
+          _hasFilters ? Icons.search_off : Icons.inventory_2_outlined,
           color: context.colors.onSurfaceVariant,
           size: 36,
         ),
         const SizedBox(height: 12),
         Text(
-          'لا توجد إعلانات مطابقة',
+          _hasFilters ? 'لا توجد إعلانات مطابقة' : 'لا توجد إعلانات بعد',
           style: TextStyle(color: context.heading, fontSize: 18),
         ),
-        TextButton(
-          onPressed: () => setState(() {
-            _search.clear();
-            _branch = 'كل الفروع';
-            _category = null;
-          }),
-          child: const Text('مسح البحث والفلاتر'),
-        ),
+        if (_hasFilters)
+          TextButton(
+            onPressed: () => setState(() {
+              _search.clear();
+              _branch = 'كل الفروع';
+              _category = null;
+            }),
+            child: const Text('مسح البحث والفلاتر'),
+          ),
       ],
     ),
   );

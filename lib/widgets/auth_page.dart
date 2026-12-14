@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import 'appearance_controls.dart';
 import 'hamburger_menu.dart';
 import 'uniqu_wordmark.dart';
@@ -63,7 +63,7 @@ class AuthHeader extends StatelessWidget {
           children: [
             if (showAppearance)
               UniquWordmark(size: logoSize)
-            else if (DemoAccounts.current != null)
+            else if (BackendScope.maybeOf(context)?.account?.verified == true)
               Builder(
                 builder: (anchor) => IconButton(
                   tooltip: 'فتح القائمة',

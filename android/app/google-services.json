@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "700913267536",
+    "project_id": "uniqu-1",
+    "storage_bucket": "uniqu-1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:700913267536:android:3dd184942a11e46c647255",
+        "android_client_info": {
+          "package_name": "com.example.uniqu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRxMccS7Fd6dKGq53rjiF7ycgVI3GPgBs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

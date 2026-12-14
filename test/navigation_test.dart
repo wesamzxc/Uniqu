@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/core/app_routes.dart';
 import 'package:uniqu/main.dart';
-import 'package:uniqu/models/demo_accounts.dart';
+
+import 'support/test_backend.dart';
+
 import 'package:uniqu/screens/account_info.dart';
 import 'package:uniqu/screens/add_listing.dart';
 import 'package:uniqu/screens/edit_listing.dart';
@@ -14,15 +16,13 @@ import 'package:uniqu/screens/profile_screen.dart';
 import 'package:uniqu/widgets/hamburger_menu.dart';
 
 void main() {
-  setUp(() {
-    DemoAccounts.current = DemoAccounts.students.values.first;
-  });
-  tearDown(() => DemoAccounts.current = null);
+  late TestBackend backend;
+  setUp(() => backend = TestBackend());
 
   testWidgets('Listing validation, feedback and logo navigation', (
     tester,
   ) async {
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(MainApp(backend: backend));
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );
@@ -35,13 +35,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    final owned = DemoAccounts.current!.listings;
-    final before = owned.toList();
-    addTearDown(
-      () => owned
-        ..clear()
-        ..addAll(before),
-    );
+    final owned = backend.listings;
     navigator.pushNamed(addListingRoute);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('فتح القائمة'));
@@ -62,25 +56,36 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
     await press('+');
     final fields = find.byType(TextField);
+    final phoneField = fields.at(3);
     await tester.enterText(fields.first, '١٢٣ 456');
     await press('نشر الإعلان');
     expect(find.textContaining('حرف واحد'), findsOneWidget);
     await tester.enterText(fields.first, 'Arduino 123');
     await tester.enterText(fields.at(1), '150');
-    await tester.enterText(fields.last, '0123');
+    await tester.enterText(phoneField, '0123');
     await press('نشر الإعلان');
     expect(find.textContaining('صيغة الرقم'), findsOneWidget);
-    final phone = tester.widget<TextField>(fields.last);
+    final phone = tester.widget<TextField>(phoneField);
     expect(phone.textDirection, TextDirection.ltr);
     expect(phone.textAlign, TextAlign.right);
     expect(phone.keyboardType, TextInputType.phone);
-    await tester.enterText(fields.last, '٠٥٠-٨٧٤ ٩٩٥٩a');
+    await tester.enterText(phoneField, '٠٥٠-٨٧٤ ٩٩٥٩a');
     expect(find.text('050 874 9959'), findsOneWidget);
-    await tester.enterText(fields.last, '0509876543');
+    await tester.enterText(phoneField, '0509876543');
     expect(find.text('050 987 6543'), findsOneWidget);
+    await tester.enterText(fields.last, 'البوابة الشرقية');
+    await press('نشر الإعلان');
+    expect(find.text('يرجى اختيار الفرع'), findsOneWidget);
+    final branch = find.byType(DropdownButtonFormField<String>);
+    await tester.ensureVisible(branch);
+    await tester.tap(branch);
+    await tester.pumpAndSettle();
+    await press('العابدية');
     await press('نشر الإعلان');
     expect(find.text('تم نشر الإعلان'), findsOneWidget);
     expect(owned.first.imageUrls, hasLength(2));
+    expect(owned.first.branch, 'العابدية');
+    expect(owned.first.pickupLocation, 'البوابة الشرقية');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     await press('Arduino 123');
@@ -110,7 +115,7 @@ void main() {
   testWidgets('Every hamburger destination replaces the current screen', (
     tester,
   ) async {
-    await tester.pumpWidget(const MainApp());
+    await tester.pumpWidget(MainApp(backend: backend));
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );
@@ -163,12 +168,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
-    expect(DemoAccounts.current, isNotNull);
+    expect(backend.account, isNotNull);
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('نعم'));
     await tester.pumpAndSettle();
-    expect(DemoAccounts.current, isNull);
+    expect(backend.account, isNull);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(navigator.canPop(), isFalse);
   });
@@ -176,7 +181,7 @@ void main() {
   testWidgets(
     'Listing forms use registered routes and Back returns to listings',
     (tester) async {
-      await tester.pumpWidget(const MainApp());
+      await tester.pumpWidget(MainApp(backend: backend));
       final navigator = tester.state<NavigatorState>(
         find.byType(Navigator).first,
       );
@@ -199,8 +204,8 @@ void main() {
   testWidgets('Signed-out profile navigation opens login without crashing', (
     tester,
   ) async {
-    DemoAccounts.current = null;
-    await tester.pumpWidget(const MainApp());
+    backend.account = null;
+    await tester.pumpWidget(MainApp(backend: backend));
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );

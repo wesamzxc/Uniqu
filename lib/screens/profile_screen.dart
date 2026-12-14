@@ -1,19 +1,41 @@
 import 'package:flutter/material.dart';
 
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../widgets/account_layout.dart';
 import 'delete_account.dart';
 import 'edit_profile.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    final student = DemoAccounts.current!;
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late final _profile = BackendScope.of(context).watchProfile();
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<StudentProfile>(
+    stream: _profile,
+    builder: (context, snapshot) {
+      if (snapshot.hasData) return _buildProfile(context, snapshot.requireData);
+      return AccountLayout(
+        menu: true,
+        child: Center(
+          child: snapshot.hasError
+              ? const Text('تعذّر تحميل الملف الشخصي.')
+              : const CircularProgressIndicator(),
+        ),
+      );
+    },
+  );
+
+  Widget _buildProfile(BuildContext context, StudentProfile student) {
     final fields = {
       'اسم الطالب': student.name,
-      'البريد الجامعي': student.email,
+      'البريد الإلكتروني': BackendScope.of(context).account?.email ?? '',
       'رقم التواصل': student.phone.isEmpty
           ? 'لم يُضف رقم تواصل'
           : student.phone,
@@ -57,13 +79,14 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 27),
           ],
           const SizedBox(height: 12),
-          AccountButton(
-            'تعديل بياناتي',
-            () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => EditProfile(student)),
+          if (!student.deleting)
+            AccountButton(
+              'تعديل بياناتي',
+              () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => EditProfile(student)),
+              ),
             ),
-          ),
           TextButton.icon(
             onPressed: () => Navigator.push(
               context,

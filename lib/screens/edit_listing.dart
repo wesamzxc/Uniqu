@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../models/listing_input.dart';
 import '../models/market_listing.dart';
 import '../widgets/field_error.dart';
@@ -22,24 +23,39 @@ class _EditListingState extends State<EditListing> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  final _locationController = TextEditingController();
+  String? _branchId;
 
   String? _errorMessage;
   bool _isSaving = false;
 
-  final List<String> _images = [];
-  late final MarketListing original;
+  final _existingPhotos = <String, String>{};
+  final _newPhotos = <XFile>[];
 
   @override
   void initState() {
     super.initState();
-    original =
-        widget.listing ??
-        DemoAccounts.current?.listings.firstOrNull ??
-        DemoAccounts.sampleListing;
+    final original = widget.listing;
+    if (original == null) return;
     _nameController.text = original.title;
     _priceController.text = original.price.replaceFirst(' ريال', '');
     _descriptionController.text = original.description;
-    _images.addAll(original.imageUrls);
+    _locationController.text = original.pickupLocation;
+    _branchId = branchIdForLabel(original.branch);
+    for (var i = 0; i < original.imagePaths.length; i++) {
+      _existingPhotos[original.imagePaths[i]] = original.imageUrls[i];
+    }
+  }
+
+  void _removePhoto(int index) {
+    setState(() {
+      final retained = _existingPhotos.length;
+      if (index < retained) {
+        _existingPhotos.remove(_existingPhotos.keys.elementAt(index));
+      } else {
+        _newPhotos.removeAt(index - retained);
+      }
+    });
   }
 
   @override
@@ -47,6 +63,7 @@ class _EditListingState extends State<EditListing> {
     _nameController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
+    _locationController.dispose();
     super.dispose();
   }
 
@@ -76,67 +93,89 @@ class _EditListingState extends State<EditListing> {
       return;
     }
 
-    setState(() => _isSaving = true);
-    try {
-      final saved = await _updateListingInSession(
-        name: _nameController.text.trim(),
-        price: parseListingPrice(_priceController.text)!,
-        description: _descriptionController.text.trim(),
-        images: List.of(_images),
-      );
-      if (!saved) {
-        if (mounted) {
-          showListingFeedback(context, "تعذّر العثور على الإعلان في إعلاناتك");
-        }
-        return;
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+    if (_branchId == null) {
+      setState(() => _errorMessage = 'يرجى اختيار الفرع');
+      return;
     }
 
-    if (!mounted) return;
-    showListingFeedback(context, 'تم حفظ تعديلات الإعلان');
-    _goToMyListings();
-  }
-
-  void _goToMyListings() {
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
-  }
-
-  /// TODO: Connect this to your backend (update the listing).
-  Future<bool> _updateListingInSession({
-    required String name,
-    required double price,
-    required String description,
-    required List<String> images,
-  }) async {
-    final listings = DemoAccounts.current?.listings;
-    if (listings == null) return false;
-    final index = listings.indexOf(original);
-    if (index < 0) return false;
-    listings[index] = MarketListing(
-      name,
-      listingPrice(price),
-      original.branch,
-      original.category,
-      original.placeholder,
-      description: description,
-      pickupLocation: original.pickupLocation,
-      sellerName: original.sellerName,
-      sellerPhone: original.sellerPhone,
-      sellerUniversity: original.sellerUniversity,
-      imageUrls: images,
+    await _saveChanges(
+      (backend, listing) => backend.updateListing(
+        listing,
+        ListingInput(
+          title: _nameController.text.trim(),
+          priceHalalas: parsePriceHalalas(_priceController.text)!,
+          description: _descriptionController.text.trim(),
+          pickupLocation: _locationController.text.trim(),
+          branchId: _branchId!,
+        ),
+        _existingPhotos.keys.toList(),
+        List.of(_newPhotos),
+      ),
+      'تم حفظ تعديلات الإعلان',
     );
-    return true;
   }
 
-  void _onDeletePressed() {
-    // TODO: Ask the user to confirm and call your backend to delete the listing
-    // before navigating.
-    _goToMyListings();
+  Future<void> _saveChanges(
+    Future<void> Function(MarketplaceBackend, MarketListing) action,
+    String success,
+  ) async {
+    final listing = widget.listing;
+    if (_isSaving || listing == null) return;
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+    try {
+      await action(BackendScope.of(context), listing);
+      if (!mounted) return;
+      showListingFeedback(context, success);
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _errorMessage = switch (error) {
+          MarketplaceFailure(code: 'listing-changed') =>
+            'تغيّر الإعلان. افتحه مرة أخرى قبل الحفظ.',
+          MarketplaceFailure(code: 'invalid-photo') =>
+            'استخدم صورة مدعومة بحجم 8 ميغابايت أو أقل.',
+          MarketplaceFailure(code: 'photo-upload') =>
+            'تعذّر رفع الصور. حاول مجددًا أو أزل الصور الجديدة.',
+          _ => 'تعذّر تحديث الإعلان. حاول مجددًا.',
+        },
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _onDeletePressed() async {
+    if (_isSaving) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('حذف الإعلان؟'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('حذف'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && confirmed == true) {
+      await _saveChanges(
+        (backend, listing) => backend.deleteListing(listing),
+        'تم حذف الإعلان',
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -149,49 +188,63 @@ class _EditListingState extends State<EditListing> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
       title: 'تعديل الإعلان',
-      children: [
-        const SizedBox(height: 8),
-        Text(
-          'حدّث معلومات إعلانك ثم احفظ التعديلات.',
-          textAlign: TextAlign.start,
-          style: TextStyle(
-            color: context.colors.onSurfaceVariant,
-            fontSize: 15,
-            fontFamily: 'UniquTajawal',
-            fontWeight: FontWeight.w400,
-            height: 1.40,
-          ),
-        ),
-        const SizedBox(height: 36),
-        ListingFormFields(
-          images: _images,
-          onAdd: (paths) => setState(() => _images.addAll(paths)),
-          onRemove: (index) => setState(() => _images.removeAt(index)),
-          name: _nameController,
-          price: _priceController,
-          description: _descriptionController,
-          onChanged: (_) => _clearError(),
-          editing: true,
-        ),
-        if (_errorMessage != null) ...[
-          const SizedBox(height: 20),
-          FieldError.listing(_errorMessage!),
-          const SizedBox(height: 23),
-        ] else
-          const SizedBox(height: 24),
-        PrimaryActionButton.listing(
-          label: 'حفظ التعديلات ✓',
-          onPressed: _isSaving ? null : _onSavePressed,
-        ),
-        const SizedBox(height: 16),
-        _buildDeleteButton(),
-      ],
+      children: widget.listing == null
+          ? const [Text('اختر إعلانًا من إعلاناتي لتعديله.')]
+          : [
+              const SizedBox(height: 8),
+              Text(
+                'حدّث معلومات إعلانك ثم احفظ التعديلات.',
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  color: context.colors.onSurfaceVariant,
+                  fontSize: 15,
+                  fontFamily: 'UniquTajawal',
+                  fontWeight: FontWeight.w400,
+                  height: 1.40,
+                ),
+              ),
+              const SizedBox(height: 36),
+              ListingFormFields(
+                images: [
+                  ..._existingPhotos.values,
+                  for (final photo in _newPhotos) photo.path,
+                ],
+                onAdd: (photos) => setState(() => _newPhotos.addAll(photos)),
+                onRemove: _removePhoto,
+                name: _nameController,
+                price: _priceController,
+                description: _descriptionController,
+                onChanged: (_) => _clearError(),
+                editing: true,
+              ),
+              const SizedBox(height: 12),
+              ListingLocationFields(
+                location: _locationController,
+                branchId: _branchId,
+                onSelectBranch: (id) => setState(() {
+                  _branchId = id;
+                  _errorMessage = null;
+                }),
+              ),
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 20),
+                FieldError.listing(_errorMessage!),
+                const SizedBox(height: 23),
+              ] else
+                const SizedBox(height: 24),
+              PrimaryActionButton.listing(
+                label: 'حفظ التعديلات ✓',
+                onPressed: _isSaving ? null : _onSavePressed,
+              ),
+              const SizedBox(height: 16),
+              _buildDeleteButton(),
+            ],
     );
   }
 
   Widget _buildDeleteButton() {
     return TextButton(
-      onPressed: _onDeletePressed,
+      onPressed: _isSaving ? null : _onDeletePressed,
       style: TextButton.styleFrom(
         foregroundColor: context.colors.error,
         minimumSize: const Size.fromHeight(48),

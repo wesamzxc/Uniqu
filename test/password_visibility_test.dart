@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:uniqu/models/demo_accounts.dart';
 import 'package:uniqu/screens/delete_account.dart';
 import 'package:uniqu/screens/login_screen.dart';
 import 'package:uniqu/screens/new_password_screen.dart';
@@ -61,8 +60,7 @@ void main() {
   testWidgets('Each eye shows, then masks, only its own password', (
     tester,
   ) async {
-    final student = DemoStudent('student@example.com', 'طالب', 'original123');
-    await tester.pumpWidget(MaterialApp(home: NewPasswordScreen(student)));
+    await tester.pumpWidget(const MaterialApp(home: NewPasswordScreen()));
     final inputs = find.byType(EditableText);
     final forms = find.byType(TextFormField);
     await tester.enterText(forms.first, 'Uniqu123');
@@ -71,7 +69,7 @@ void main() {
       expect(field.obscureText, isTrue);
       expect(field.obscuringCharacter, '*');
     }
-    expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(2));
+    expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(3));
     for (final index in [0, 1]) {
       final button = find.descendant(
         of: forms.at(index),
@@ -91,7 +89,7 @@ void main() {
       expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(2));
+      expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(3));
     }
     expect(
       tester.widget<EditableText>(inputs.first).controller.text,

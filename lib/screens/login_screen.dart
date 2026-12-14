@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_routes.dart';
 import '../core/appearance.dart';
-import '../models/demo_accounts.dart';
+import '../data/marketplace_backend.dart';
 import '../widgets/auth_fields.dart';
 import '../widgets/auth_page.dart';
 import '../widgets/field_error.dart';
@@ -25,6 +25,7 @@ class _UniquState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   String? _error;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -34,7 +35,8 @@ class _UniquState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
-    final email = _emailController.text.trim();
+    if (_busy) return;
+    final email = _emailController.text.trim().toLowerCase();
     final password = _passwordController.text;
 
     // Empty fields: show the same message without calling Firebase
@@ -43,13 +45,18 @@ class _UniquState extends State<LoginScreen> {
       return;
     }
 
-    setState(() => _error = null);
-
-    if (!DemoAccounts.signIn(email, password)) {
-      setState(() => _error = _errorMessage);
-      return;
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await BackendScope.of(context).signIn(email, password);
+      if (mounted) accountHome(context);
+    } catch (_) {
+      if (mounted) setState(() => _error = _errorMessage);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    accountHome(context);
   }
 
   void _clearError() {
@@ -121,7 +128,7 @@ class _UniquState extends State<LoginScreen> {
         const SizedBox(height: 24),
         PrimaryActionButton(
           height: 54,
-          onPressed: _login,
+          onPressed: _busy ? null : _login,
           label: 'تسجيل الدخول',
           icon: Icons.login,
           iconSize: 22,
