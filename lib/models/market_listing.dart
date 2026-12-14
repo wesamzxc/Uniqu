@@ -31,3 +31,6 @@ class MarketListing {
   final String sellerPhone;
   final List<String> imageUrls;
 }
+
+String listingPrice(double value) =>
+    '${value.toString().replaceFirst(RegExp(r'\.0$'), '')} ريال';

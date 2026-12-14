@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 
-import '../reusable_widgets/listing_field.dart';
-import '../reusable_widgets/listing_header.dart';
-import '../reusable_widgets/listing_image_picker.dart';
-import '../reusable_widgets/listing_page.dart';
-import '../reusable_widgets/primary_action_button.dart';
-import '../reusable_widgets/select_category.dart';
-import 'my_listings.dart';
+import '../core/app_routes.dart';
+import '../core/appearance.dart';
+import '../models/demo_accounts.dart';
+import '../models/listing_input.dart';
+import '../models/market_listing.dart';
+import '../widgets/field_error.dart';
+import '../widgets/listing_field.dart';
+import '../widgets/listing_form_fields.dart';
+import '../widgets/listing_page.dart';
+import '../widgets/primary_action_button.dart';
+import '../widgets/select_category.dart';
 
 class AddListing extends StatefulWidget {
   const AddListing({super.key});
@@ -18,19 +20,9 @@ class AddListing extends StatefulWidget {
 }
 
 class _AddListingState extends State<AddListing> {
-  // Colors from the design
-  static const Color _iconBox = Color(0xFFE8EDDF);
-  static const Color _categoryLabel = Color(0xFF244834);
-  static const Color _categoryValue = Color(0xFF242C25);
-  static const Color _red = Color(0xFFAA3E32);
-
-  // Error messages
-  static const String _nameEmptyError = 'يرجى كتابة اسم المنتج';
-  static const String _priceEmptyError = 'يرجى تحديد سعر للمنتج';
-  static const String _priceInvalidError =
-      'يجب أن تكون القيمة المدخلة أعلى من 0';
   static const String _phoneEmptyError = 'يرجى ادخال رقم التواصل';
-  static const String _phoneInvalidError = 'يجب ادخال الرقم بصيغة0500000000';
+  static const String _phoneInvalidError =
+      'يجب ادخال صيغة الرقم \u206605X XXX XXXX\u2069';
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
@@ -42,8 +34,7 @@ class _AddListingState extends State<AddListing> {
   String? _errorMessage;
   bool _isPublishing = false;
 
-  final ImagePicker _imagePicker = ImagePicker();
-  final List<XFile> _images = [];
+  final List<String> _images = [];
 
   @override
   void dispose() {
@@ -58,35 +49,16 @@ class _AddListingState extends State<AddListing> {
   // Validation
   // ---------------------------------------------------------------------------
 
-  /// Converts Arabic-Indic digits (٠١٢...) to Latin digits so they can be parsed.
-  String _toLatinDigits(String input) {
-    const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
-    var result = input.replaceAll('٫', '.').replaceAll('،', '.');
-    for (var i = 0; i < arabicDigits.length; i++) {
-      result = result.replaceAll(arabicDigits[i], i.toString());
-    }
-    return result;
-  }
-
-  double? _parsePrice() {
-    return double.tryParse(_toLatinDigits(_priceController.text.trim()));
-  }
-
-  String get _normalizedPhone => _toLatinDigits(_phoneController.text.trim());
+  String get _normalizedPhone =>
+      toLatinDigits(_phoneController.text.replaceAll(RegExp(r'\s'), ''));
 
   /// Returns an error message, or null when everything is valid.
   String? _validate() {
-    if (_nameController.text.trim().isEmpty) {
-      return _nameEmptyError;
-    }
-
-    if (_priceController.text.trim().isEmpty) {
-      return _priceEmptyError;
-    }
-    final price = _parsePrice();
-    if (price == null || price <= 0) {
-      return _priceInvalidError;
-    }
+    final error = validateListingFields(
+      _nameController.text,
+      _priceController.text,
+    );
+    if (error != null) return error;
 
     if (_phoneController.text.trim().isEmpty) {
       return _phoneEmptyError;
@@ -119,13 +91,19 @@ class _AddListingState extends State<AddListing> {
 
     setState(() => _isPublishing = true);
     try {
-      await _publishListingOnBackend(
+      final user = DemoAccounts.current;
+      if (user == null) {
+        showListingFeedback(context, "سجّل الدخول لنشر الإعلان");
+        return;
+      }
+      await _publishListingInSession(
+        user: user,
         name: _nameController.text.trim(),
-        price: _parsePrice()!,
+        price: parseListingPrice(_priceController.text)!,
         description: _descriptionController.text.trim(),
         phone: _normalizedPhone,
         category: _selectedCategory,
-        images: List<XFile>.of(_images),
+        images: List<String>.of(_images),
       );
     } finally {
       if (mounted) {
@@ -134,25 +112,37 @@ class _AddListingState extends State<AddListing> {
     }
 
     if (!mounted) return;
-    _goToMyListings();
-  }
-
-  void _goToMyListings() {
+    showListingFeedback(context, 'تم نشر الإعلان');
     Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => const MyListings()));
+        .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
   }
 
   /// TODO: Connect this to your backend (create the listing and upload images).
-  Future<void> _publishListingOnBackend({
+  Future<void> _publishListingInSession({
+    required DemoStudent user,
     required String name,
     required double price,
     required String description,
     required String phone,
     required String? category,
-    required List<XFile> images,
+    required List<String> images,
   }) async {
-    // TODO: Send the new listing to your backend and upload `images`
-    // (each XFile has a .path you can read the bytes from).
+    final branch = ModalRoute.of(context)?.settings.arguments as String?;
+    user.listings.insert(
+      0,
+      MarketListing(
+        name,
+        listingPrice(price),
+        branch ?? 'غير محدد',
+        category ?? 'أخرى',
+        Icons.image_outlined,
+        description: description,
+        sellerName: user.name,
+        sellerPhone: phone,
+        sellerUniversity: 'جامعة أم القرى',
+        imageUrls: images,
+      ),
+    );
   }
 
   Future<void> _onCategoryPressed() async {
@@ -177,20 +167,6 @@ class _AddListingState extends State<AddListing> {
     }
   }
 
-  Future<void> _onAddImagePressed() async {
-    try {
-      final picked = await _imagePicker.pickMultiImage(imageQuality: 85);
-      if (picked.isEmpty || !mounted) return;
-      setState(() => _images.addAll(picked));
-    } catch (_) {
-      // TODO: Show an error message if the gallery can't be opened.
-    }
-  }
-
-  void _removeImage(int index) {
-    setState(() => _images.removeAt(index));
-  }
-
   // ---------------------------------------------------------------------------
   // UI
   // ---------------------------------------------------------------------------
@@ -198,53 +174,28 @@ class _AddListingState extends State<AddListing> {
   @override
   Widget build(BuildContext context) {
     return ListingPage(
-      header: const ListingHeader(menuIcon: Icons.arrow_forward_rounded),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 13, 20, 24),
       title: 'إضافة إعلان',
       children: [
         const SizedBox(height: 25),
-        ListingImagePicker(
+        ListingFormFields(
           images: _images,
-          onAdd: _onAddImagePressed,
-          onRemove: _removeImage,
-        ),
-        const SizedBox(height: 11),
-        ListingField(
-          label: 'اسم المنتج',
-          labelGap: 6,
-          controller: _nameController,
-          hint: 'اختر بيانات المنتج',
+          onAdd: (paths) => setState(() => _images.addAll(paths)),
+          onRemove: (index) => setState(() => _images.removeAt(index)),
+          name: _nameController,
+          price: _priceController,
+          description: _descriptionController,
           onChanged: (_) => _clearError(),
-        ),
-        const SizedBox(height: 12),
-        ListingField.price(
-          labelGap: 6,
-          controller: _priceController,
-          hint: 'أضف السعر بالريال',
-          onChanged: (_) => _clearError(),
-        ),
-        const SizedBox(height: 12),
-        ListingField(
-          label: 'الوصف',
-          labelGap: 6,
-          controller: _descriptionController,
-          hint: 'اكتب وصفًا للمنتج',
-          keyboardType: TextInputType.multiline,
-          minLines: 7,
-          maxLines: null,
         ),
         const SizedBox(height: 12),
         ListingField(
           label: 'رقم التواصل',
           labelGap: 6,
           controller: _phoneController,
-          hint: 'اضغط لإضافة رقم التواصل',
+          hint: '05X XXX XXXX',
           keyboardType: TextInputType.phone,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9\u0660-\u0669]')),
-            LengthLimitingTextInputFormatter(10),
-          ],
+          inputFormatters: phoneInputFormatters,
           onChanged: (_) => _clearError(),
         ),
         const SizedBox(height: 23),
@@ -256,17 +207,7 @@ class _AddListingState extends State<AddListing> {
         ),
         if (_errorMessage != null) ...[
           const SizedBox(height: 8),
-          Text(
-            _errorMessage!,
-            textAlign: TextAlign.start,
-            style: const TextStyle(
-              color: _red,
-              fontSize: 13,
-              fontFamily: 'Tajawal',
-              fontWeight: FontWeight.w400,
-              height: 1.40,
-            ),
-          ),
+          FieldError.listing(_errorMessage!),
         ],
       ],
     );
@@ -275,8 +216,11 @@ class _AddListingState extends State<AddListing> {
   Widget _buildCategorySelector() {
     return Material(
       key: _categoryKey,
-      color: _iconBox,
-      borderRadius: BorderRadius.circular(12),
+      color: context.colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: context.colors.outline),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: _onCategoryPressed,
@@ -287,13 +231,13 @@ class _AddListingState extends State<AddListing> {
           alignment: Alignment.center,
           child: Row(
             children: [
-              const Text(
+              Text(
                 'الفئة',
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  color: _categoryLabel,
+                  color: context.heading,
                   fontSize: 14,
-                  fontFamily: 'Tajawal',
+                  fontFamily: 'UniquTajawal',
                   fontWeight: FontWeight.w700,
                   height: 1.40,
                 ),
@@ -303,20 +247,20 @@ class _AddListingState extends State<AddListing> {
                 child: Text(
                   _selectedCategory ?? 'اختر الفئة',
                   textAlign: TextAlign.start,
-                  style: const TextStyle(
-                    color: _categoryValue,
+                  style: TextStyle(
+                    color: context.colors.onSurface,
                     fontSize: 13,
-                    fontFamily: 'Tajawal',
+                    fontFamily: 'UniquTajawal',
                     fontWeight: FontWeight.w400,
                     height: 1.40,
                   ),
                 ),
               ),
-              const Text(
+              Text(
                 '▾',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: _categoryLabel,
+                  color: context.heading,
                   fontSize: 16,
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w700,

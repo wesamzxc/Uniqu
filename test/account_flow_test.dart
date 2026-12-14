@@ -1,10 +1,10 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
-import 'package:uniqu/account/demo_accounts.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/main.dart';
-import 'package:uniqu/screens/homepage.dart';
-import 'package:uniqu/screens/VerificationCode.dart';
-import 'package:uniqu/screens/VerificationCodeForPassword.dart';
+import 'package:uniqu/models/demo_accounts.dart';
+import 'package:uniqu/screens/home_page.dart';
+import 'package:uniqu/screens/verification_code.dart';
+import 'package:uniqu/screens/verification_code_for_password.dart';
 
 void main() {
   const mail = 's440000000@st.uqu.edu.sa';
@@ -34,8 +34,16 @@ void main() {
     'Edit profile, navigate to information, cancel then confirm logout',
     (t) async {
       await login(t);
+      expect(find.byType(HomePage), findsOneWidget);
+      await tap(t, find.byTooltip('فتح القائمة'));
+      await tap(t, find.text('حسابي'));
       expect(find.text(mail), findsOneWidget);
       await tap(t, find.text('تعديل بياناتي'));
+      final contact = find.byType(TextField).last;
+      expect(t.widget<TextField>(contact).textDirection, TextDirection.ltr);
+      expect(t.widget<TextField>(contact).textAlign, TextAlign.right);
+      await t.enterText(contact, '+966 50 874 9959');
+      expect(find.text('050 874 9959'), findsOneWidget);
       await t.enterText(
         find.byType(TextFormField).first,
         'عبدالواحد محمد الحربي',
@@ -43,19 +51,15 @@ void main() {
       await tap(t, find.text('حفظ التعديلات'));
       expect(find.text('تم تعديل بياناتك بنجاح'), findsOneWidget);
       await tap(t, find.text('الصفحة الرئيسية'));
-      expect(find.text('عبدالواحد محمد الحربي'), findsOneWidget);
-      await tap(t, find.byTooltip('فتح القائمة'));
-      await tap(t, find.text('سوق الطلاب'));
+
       expect(find.byType(HomePage), findsOneWidget);
       await tap(t, find.byTooltip('فتح القائمة'));
       await tap(t, find.text('إعلاناتي'));
       await tap(t, find.byIcon(Icons.menu));
-      await tap(t, find.text('حسابي /\nالملف الشخصي'));
+      await tap(t, find.text('حسابي'));
       expect(find.text(mail), findsOneWidget);
-      for (final item in [
-        'عن Uniqu /\nالأسئلة الشائعة',
-        'الشروط وسياسة\nالخصوصية',
-      ]) {
+      expect(find.text('عبدالواحد محمد الحربي'), findsOneWidget);
+      for (final item in ['عن التطبيق', 'الشروط والخصوصية']) {
         await tap(t, find.byTooltip('فتح القائمة'));
         await tap(t, find.text(item));
       }
@@ -142,6 +146,9 @@ void main() {
       );
     }
     await tap(tester, find.text('تأكيد ودخول'));
+    expect(find.byType(HomePage), findsOneWidget);
+    await tap(tester, find.byTooltip('فتح القائمة'));
+    await tap(tester, find.text('حسابي'));
     expect(find.text('طالب جديد'), findsOneWidget);
     expect(find.text(newEmail), findsOneWidget);
   });

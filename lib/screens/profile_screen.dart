@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+
+import '../core/appearance.dart';
+import '../models/demo_accounts.dart';
+import '../widgets/account_layout.dart';
+import 'delete_account.dart';
+import 'edit_profile.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final student = DemoAccounts.current!;
+    final fields = {
+      'اسم الطالب': student.name,
+      'البريد الجامعي': student.email,
+      'رقم التواصل': student.phone.isEmpty
+          ? 'لم يُضف رقم تواصل'
+          : student.phone,
+    };
+    return AccountLayout(
+      menu: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PageHeading(
+            'الملف الشخصي',
+            subtitle: 'بيانات حسابك في سوق الطلاب.',
+          ),
+          const SizedBox(height: 38),
+          for (final field in fields.entries) ...[
+            FieldLabel(field.key),
+            Container(
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+              constraints: const BoxConstraints(minHeight: 54),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                border: Border.all(color: context.colors.outline),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                field.value,
+                textDirection:
+                    field.key == 'رقم التواصل' && student.phone.isNotEmpty
+                    ? TextDirection.ltr
+                    : null,
+                style: TextStyle(
+                  fontFeatures: field.key == 'رقم التواصل'
+                      ? const [FontFeature.tabularFigures()]
+                      : null,
+                  color: context.colors.onSurface,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            const SizedBox(height: 27),
+          ],
+          const SizedBox(height: 12),
+          AccountButton(
+            'تعديل بياناتي',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => EditProfile(student)),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const DeleteAccount()),
+            ),
+            icon: Icon(
+              Icons.delete_outline,
+              color: context.colors.error,
+              size: 18,
+            ),
+            label: Text(
+              'حذف حسابي',
+              style: TextStyle(color: context.colors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -13,15 +13,29 @@ dependencies:
   image_picker: ^1.2.4
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/app_icon.png
+    - assets/images/products/
+    - assets/images/banners/
   fonts:
+    - family: UniquLogo
+      fonts:
+        - asset: assets/fonts/roboto_black.ttf
+          weight: 900
     - family: UniquTajawal
       fonts:
-        - asset: assets/account_fonts/Tajawal-Regular.ttf
-        - asset: assets/account_fonts/Tajawal-Bold.ttf
+        - asset: assets/fonts/tajawal_regular.ttf
+        - asset: assets/fonts/tajawal_bold.ttf
           weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/images/app_icon.png

@@ -1,9 +1,9 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
-import 'package:uniqu/app_routes.dart';
-import 'package:uniqu/reusable_widgets/hamburger_menu.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uniqu/core/app_routes.dart';
 import 'package:uniqu/screens/add_listing.dart';
-import 'package:uniqu/screens/homepage.dart';
+import 'package:uniqu/screens/home_page.dart';
+import 'package:uniqu/widgets/hamburger_menu.dart';
 
 void main() {
   Future<void> openMarket(WidgetTester tester) async {
@@ -26,15 +26,15 @@ void main() {
     'Search, branch and category filters combine and can be cleared',
     (tester) async {
       await openMarket(tester);
-      expect(find.text('٤ إعلانات'), findsOneWidget);
+      expect(find.text('4 إعلانات'), findsOneWidget);
 
       await tap(tester, find.text('أجهزة'));
-      expect(find.text('٢ إعلانات'), findsOneWidget);
+      expect(find.text('2 إعلانات'), findsOneWidget);
       expect(find.text('كتاب Clean Code'), findsNothing);
 
       await tap(tester, find.byTooltip('اختيار الفرع'));
       await tap(tester, find.widgetWithText(PopupMenuItem<String>, 'الزاهر'));
-      expect(find.text('١ إعلانات'), findsOneWidget);
+      expect(find.text('1 إعلانات'), findsOneWidget);
       expect(find.text('حاسبة روكو الصغيرة'), findsOneWidget);
       expect(find.text('حاسبة كاسيو العلمية fx-82MS'), findsNothing);
 
@@ -42,7 +42,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('لا توجد إعلانات مطابقة'), findsOneWidget);
       await tap(tester, find.text('مسح البحث والفلاتر'));
-      expect(find.text('٤ إعلانات'), findsOneWidget);
+      expect(find.text('4 إعلانات'), findsOneWidget);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
@@ -51,9 +51,9 @@ void main() {
       await tester.enterText(find.byType(TextField), 'CLEAN code');
       await tester.pumpAndSettle();
       expect(find.text('كتاب Clean Code'), findsOneWidget);
-      expect(find.text('١ إعلانات'), findsOneWidget);
+      expect(find.text('1 إعلانات'), findsOneWidget);
       await tap(tester, find.byTooltip('مسح البحث'));
-      expect(find.text('٤ إعلانات'), findsOneWidget);
+      expect(find.text('4 إعلانات'), findsOneWidget);
     },
   );
 
@@ -66,7 +66,7 @@ void main() {
     expect(find.text('لا توجد إعلانات مطابقة'), findsOneWidget);
     expect(find.text('السكن'), findsOneWidget);
     await tap(tester, find.text('الكل'));
-    expect(find.text('٤ إعلانات'), findsOneWidget);
+    expect(find.text('4 إعلانات'), findsOneWidget);
   });
 
   testWidgets(
@@ -96,12 +96,12 @@ void main() {
         tester,
         find.widgetWithText(PopupMenuItem<String>, 'كل الفروع'),
       );
-      expect(find.text('٤ إعلانات'), findsOneWidget);
+      expect(find.text('4 إعلانات'), findsOneWidget);
       await tap(tester, find.byTooltip('اختيار الفرع'));
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.expand_more), findsOneWidget);
-      expect(find.text('٤ إعلانات'), findsOneWidget);
+      expect(find.text('4 إعلانات'), findsOneWidget);
     },
   );
 
@@ -113,7 +113,7 @@ void main() {
       expect(find.byType(HamburgerMenu), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();
-      await tap(tester, find.text('أضف إعلان'));
+      await tap(tester, find.bySemanticsLabel('أضف إعلان'));
       expect(find.byType(AddListing), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();

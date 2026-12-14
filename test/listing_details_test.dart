@@ -1,13 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:uniqu/app_routes.dart';
+import 'package:uniqu/core/app_routes.dart';
+import 'package:uniqu/core/appearance.dart';
 import 'package:uniqu/main.dart';
 import 'package:uniqu/models/market_listing.dart';
-import 'package:uniqu/screens/homepage.dart';
+import 'package:uniqu/screens/home_page.dart';
 import 'package:uniqu/screens/listing_details.dart';
 
 void main() {
+  for (final dark in [false, true]) {
+    testWidgets(
+      'Seller card matches other cards and uses LTR numbers, dark=$dark',
+      (t) async {
+        await t.pumpWidget(
+          MaterialApp(
+            theme: appTheme(dark),
+            home: const ListingDetails(
+              listing: MarketListing(
+                'حاسبة',
+                '60 ريال',
+                'العابدية',
+                'الأجهزة',
+                Icons.calculate,
+                sellerPhone: '0549981224',
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        BoxDecoration card(String label) =>
+            t
+                    .widget<Container>(
+                      find
+                          .ancestor(
+                            of: find.text(label),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
+                as BoxDecoration;
+        expect(card('رقم البائع'), card('البائع'));
+        expect(card('رقم البائع'), card('موقع الاستلام'));
+        final number = t.widget<Text>(find.text('054 998 1224'));
+        expect(number.textDirection, TextDirection.ltr);
+        for (final text in [number, t.widget<Text>(find.text('60 ريال'))]) {
+          expect(
+            text.style!.fontFeatures,
+            contains(const FontFeature.tabularFigures()),
+          );
+        }
+        final copy = t.widget<TextButton>(
+          find.byWidgetPredicate((widget) => widget is TextButton),
+        );
+        expect(
+          copy.style!.backgroundColor!.resolve({}),
+          const Color(0xFF95B88B),
+        );
+      },
+    );
+  }
+
   Future<NavigatorState> openMarket(WidgetTester tester) async {
     await tester.pumpWidget(const MainApp());
     final navigator = tester.state<NavigatorState>(
@@ -18,39 +72,43 @@ void main() {
     return navigator;
   }
 
-  testWidgets('Each marketplace card opens its own details and Back returns', (
-    tester,
-  ) async {
-    final navigator = await openMarket(tester);
-    for (final (title, price, branch, category) in [
-      ('كتاب Clean Code', '١٢٠ ريال', 'الزاهر', 'الكتب'),
-      ('حاسبة كاسيو العلمية fx-82MS', '٦٠ ريال', 'العابدية', 'الأجهزة'),
-      ('حاسبة روكو الصغيرة', '٢٥ ريال', 'الزاهر', 'الأجهزة'),
-      ('مجموعة أردوينو Uno كاملة', '١٥٠ ريال', 'العابدية', 'المستلزمات'),
-    ]) {
-      await tester.ensureVisible(find.text(title));
-      await tester.tap(find.text(title));
-      await tester.pumpAndSettle();
-      expect(find.byType(ListingDetails), findsOneWidget);
-      final selected = tester
-          .widget<ListingDetails>(find.byType(ListingDetails))
-          .listing!;
-      expect(selected.title, title);
-      expect(find.text(selected.detailTitle ?? title), findsOneWidget);
-      expect(find.text(price), findsOneWidget);
-      expect(
-        find.text(
-          selected.pickupLocation.isEmpty ? branch : selected.pickupLocation,
-        ),
-        findsOneWidget,
-      );
-      expect(selected.category, category);
-      expect(navigator.canPop(), isTrue);
-      await tester.tap(find.byTooltip('رجوع'));
-      await tester.pumpAndSettle();
-      expect(find.byType(HomePage), findsOneWidget);
-    }
-  });
+  testWidgets(
+    'Each marketplace card opens its own details and the menu returns to market',
+    (tester) async {
+      final navigator = await openMarket(tester);
+      for (final (title, price, branch, category) in [
+        ('كتاب Clean Code', '120 ريال', 'الزاهر', 'الكتب'),
+        ('حاسبة كاسيو العلمية fx-82MS', '60 ريال', 'العابدية', 'الأجهزة'),
+        ('حاسبة روكو الصغيرة', '25 ريال', 'الزاهر', 'الأجهزة'),
+        ('مجموعة أردوينو Uno كاملة', '150 ريال', 'العابدية', 'المستلزمات'),
+      ]) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+        expect(find.byType(ListingDetails), findsOneWidget);
+        final selected = tester
+            .widget<ListingDetails>(find.byType(ListingDetails))
+            .listing!;
+        expect(selected.title, title);
+        expect(find.text(selected.detailTitle ?? title), findsOneWidget);
+        expect(find.text(price), findsOneWidget);
+        expect(
+          find.text(
+            selected.pickupLocation.isEmpty ? branch : selected.pickupLocation,
+          ),
+          findsOneWidget,
+        );
+        expect(selected.category, category);
+        expect(navigator.canPop(), isTrue);
+        await tester.tap(find.byTooltip('فتح القائمة'));
+        await tester.pumpAndSettle();
+        expect(find.text('إعلاناتي'), findsOneWidget);
+        await tester.tap(find.text('سوق الطلاب'));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePage), findsOneWidget);
+      }
+    },
+  );
 
   testWidgets(
     'Opening a filtered listing preserves search and category on return',
@@ -68,7 +126,7 @@ void main() {
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'fx-82',
       );
-      expect(find.text('١ إعلانات'), findsOneWidget);
+      expect(find.text('1 إعلانات'), findsOneWidget);
       expect(find.text('كتاب Clean Code'), findsNothing);
       expect(find.text('حاسبة كاسيو العلمية fx-82MS'), findsOneWidget);
     },
@@ -104,7 +162,7 @@ void main() {
     expect(find.text('العابدية - المحور الأكاديمي'), findsOneWidget);
     expect(find.text('عبدالواحد عمار'), findsOneWidget);
     expect(find.text('جامعة أم القرى'), findsOneWidget);
-    expect(find.text('0549981224'), findsOneWidget);
+    expect(find.text('054 998 1224'), findsOneWidget);
     expect(find.byType(EditableText), findsNothing);
     expect(find.text('نشر الإعلان'), findsNothing);
     String? copiedPhone;
@@ -129,11 +187,22 @@ void main() {
   testWidgets(
     'Missing seller contact is not replaced with another listing phone',
     (tester) async {
-      await openMarket(tester);
-      await tester.tap(find.text('كتاب Clean Code'));
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ListingDetails(
+            listing: MarketListing(
+              'كتاب',
+              '120 ريال',
+              'الزاهر',
+              'الكتب',
+              Icons.book,
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('لم يُضف وصف للإعلان'), findsOneWidget);
-      expect(find.text('0549981224'), findsNothing);
+      expect(find.text('غير متاح'), findsOneWidget);
       expect(
         tester
             .widget<TextButton>(find.widgetWithText(TextButton, 'نسخ'))
@@ -166,7 +235,7 @@ void main() {
           home: const ListingDetails(
             listing: MarketListing(
               'عنوان طويل للإعلان مع وصف المنتج',
-              '٦٠ ريال',
+              '60 ريال',
               'العابدية',
               'الأجهزة',
               Icons.calculate_outlined,
