@@ -1,9 +1,27 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/appearance.dart';
 
 class SelectCategory extends StatelessWidget {
-  const SelectCategory({super.key, this.anchorRect});
+  const SelectCategory({super.key, this.anchorRect})
+    : _anchor = null,
+      _selected = null;
+
+  const SelectCategory._more(this._anchor, this._selected) : anchorRect = null;
+  final BuildContext? _anchor;
+  final String? _selected;
+
+  static Future<String?> showMore(BuildContext anchor, {String? selected}) =>
+      showGeneralDialog<String>(
+        context: anchor,
+        barrierDismissible: true,
+        barrierLabel: 'إغلاق التصنيفات',
+        barrierColor: Colors.transparent,
+        transitionDuration: const Duration(milliseconds: 130),
+        pageBuilder: (_, _, _) => SelectCategory._more(anchor, selected),
+      );
 
   /// The on-screen area of the button that opened the list. When it is given,
   /// the list appears right above that button (or right below it if there is
@@ -37,14 +55,15 @@ class SelectCategory extends StatelessWidget {
 
   // TODO: If the categories come from your backend, load them there instead of
   // using this fixed list.
-  static const List<String> _categories = [
-    'الكتب',
-    'المستلزمات',
-    'الأجهزة',
-    'السكن',
-    'المقتنيات الشخصية',
-    'أخرى',
-  ];
+  static const _icons = {
+    'الكتب': Icons.menu_book_outlined,
+    'المستلزمات': Icons.edit_outlined,
+    'الأجهزة': Icons.devices_outlined,
+    'السكن': Icons.home_outlined,
+    'المقتنيات الشخصية': Icons.backpack_outlined,
+    'أخرى': Icons.grid_view_rounded,
+  };
+  static Iterable<String> get _categories => _icons.keys;
 
   void _onCategorySelected(BuildContext context, String category) {
     // Sends the chosen category back to the screen that opened this list.
@@ -57,6 +76,7 @@ class SelectCategory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_anchor case final button?) return _buildMore(context, button);
     final anchor = anchorRect;
 
     return Directionality(
@@ -71,6 +91,104 @@ class SelectCategory extends StatelessWidget {
           child: anchor == null
               ? _buildCentered(context)
               : _buildAnchored(context, anchor),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMore(BuildContext context, BuildContext button) {
+    final media = MediaQuery.of(context);
+    if (!button.mounted) return const SizedBox.shrink();
+    final box = button.findRenderObject() as RenderBox;
+    final corner = box.localToGlobal(box.size.bottomLeft(Offset.zero));
+    final top = corner.dy + 4;
+    final leftBound = media.padding.left + 8;
+    final end = media.size.width - media.padding.right - 8;
+    final width = math.min(160.0, end - leftBound);
+    final left = corner.dx.clamp(leftBound, math.max(leftBound, end - width));
+    return Stack(
+      children: [
+        Positioned(
+          top: top,
+          left: left.toDouble(),
+          width: width,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: math.max(
+                0,
+                media.size.height - top - media.padding.bottom - 8,
+              ),
+            ),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Material(
+                color: context.colors.surface,
+                surfaceTintColor: Colors.transparent,
+                shadowColor: Colors.black38,
+                elevation: 6,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: context.colors.outline, width: 0.6),
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final category in _categories)
+                        _moreItem(context, category),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _moreItem(BuildContext context, String category) {
+    final selected = category == _selected;
+    const sage = Color(0xFF95B88B);
+    const charcoal = Color(0xFF141414);
+    final ink = context.dark && !selected ? Colors.white : charcoal;
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: () => _onCategorySelected(context, category),
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          backgroundColor: selected ? sage : null,
+          minimumSize: const Size.fromHeight(34),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        child: Row(
+          children: [
+            Icon(_icons[category], size: 16, color: ink),
+            const SizedBox(width: 7),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  category,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

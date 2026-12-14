@@ -63,9 +63,9 @@ class _HomePageState extends State<HomePage> {
         .toList();
   }
 
-  Future<void> _selectMoreCategories() async {
+  Future<void> _selectMoreCategories(BuildContext anchor) async {
     FocusScope.of(context).unfocus();
-    final category = await SelectCategory.show(context);
+    final category = await SelectCategory.showMore(anchor, selected: _category);
     if (category != null && mounted) setState(() => _category = category);
   }
 
@@ -491,10 +491,12 @@ class _HomePageState extends State<HomePage> {
                 selected: _category == tab.category,
                 onPressed: () => setState(() => _category = tab.category),
               ),
-            _categoryButton(
-              moreSelected ? _category! : 'المزيد',
-              selected: moreSelected,
-              onPressed: _selectMoreCategories,
+            Builder(
+              builder: (anchor) => _categoryButton(
+                moreSelected ? _category! : 'المزيد',
+                selected: moreSelected,
+                onPressed: () => _selectMoreCategories(anchor),
+              ),
             ),
           ],
         ),
