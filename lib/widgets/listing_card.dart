@@ -12,6 +12,48 @@ class ListingCard extends StatelessWidget {
   final MarketListing listing;
   final bool _owned;
 
+  Widget _buildPriceText(
+    BuildContext context, {
+    required double numberSize,
+    required double currencySize,
+    required FontWeight numberWeight,
+    String? fontFamily,
+    TextAlign? textAlign,
+    int? maxLines,
+  }) {
+    final numericPrice = listing.price.replaceAll('ريال', '').trim();
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: numericPrice,
+            style: TextStyle(
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: context.heading,
+              fontSize: numberSize,
+              fontFamily: fontFamily,
+              fontWeight: numberWeight,
+              height: 1.4,
+            ),
+          ),
+          const TextSpan(text: ' '),
+          TextSpan(
+            text: 'ريال',
+            style: TextStyle(
+              color: context.colors.onSurfaceVariant,
+              fontSize: currencySize,
+              fontFamily: fontFamily,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+      maxLines: maxLines,
+      textAlign: textAlign,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(_owned ? 13 : 10);
@@ -80,16 +122,12 @@ class ListingCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
-                          listing.price,
+                        child: _buildPriceText(
+                          context,
+                          numberSize: 15,
+                          currencySize: 10,
+                          numberWeight: FontWeight.w700,
                           maxLines: 1,
-                          style: TextStyle(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                            color: context.heading,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            height: 1.4,
-                          ),
                         ),
                       ),
                     ),
@@ -102,6 +140,7 @@ class ListingCard extends StatelessWidget {
       ),
     ],
   );
+
   Widget _row(BuildContext context) => Padding(
     // start = right side in RTL (where the image is)
     padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 12, 7),
@@ -138,17 +177,13 @@ class ListingCard extends StatelessWidget {
                       height: 1.36,
                     ),
                   ),
-                  Text(
-                    listing.price,
+                  _buildPriceText(
+                    context,
+                    numberSize: 13,
+                    currencySize: 9.5,
+                    numberWeight: FontWeight.w400,
+                    fontFamily: 'UniquTajawal',
                     textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: context.heading,
-                      fontSize: 13,
-                      fontFamily: 'UniquTajawal',
-                      fontWeight: FontWeight.w400,
-                      height: 1.40,
-                    ),
                   ),
                 ],
               ),
