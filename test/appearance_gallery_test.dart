@@ -1,3 +1,8 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:uniqu/widgets/uniqu_wordmark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/main.dart';
@@ -9,6 +14,47 @@ import 'package:uniqu/widgets/hamburger_menu.dart';
 import 'support/test_backend.dart';
 
 void main() {
+  testWidgets('Last u and icon tile render the same login sage', (t) async {
+    final loader = FontLoader('UniquLogo')
+      ..addFont(rootBundle.load('assets/fonts/roboto_black.ttf'));
+    await t.runAsync(loader.load);
+    for (final mode in [Brightness.light, Brightness.dark]) {
+      final key = GlobalKey();
+      await t.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: mode),
+          themeAnimationDuration: Duration.zero,
+          home: Center(
+            child: RepaintBoundary(
+              key: key,
+              child: const UniquWordmark(size: 40),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = boundary.toImageSync(pixelRatio: 3);
+      final bytes = await t.runAsync(
+        () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+      );
+      int pixel(int x, int y) => bytes!.getUint32((y * image.width + x) * 4);
+      final tileColor = pixel(image.width - 18, image.height ~/ 2);
+      expect(tileColor, 0x799e70ff);
+      final wordWidth = (t.getSize(find.byType(FittedBox).first).width * 3)
+          .round();
+      int matching = 0;
+      for (int y = 0; y < image.height; y++) {
+        for (int x = 0; x < wordWidth; x++) {
+          if (pixel(x, y) == tileColor) matching++;
+        }
+      }
+      expect(matching, greaterThan(100));
+      image.dispose();
+    }
+  });
+
   Future<void> open(WidgetTester t, {bool loggedIn = true}) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
@@ -30,7 +76,7 @@ void main() {
     await t.pumpWidget(
       MainApp(backend: TestBackend(signedIn: false), showSplash: true),
     );
-    final icon = find.image(const AssetImage('assets/images/app_icon.png'));
+    final icon = find.byKey(const ValueKey('uniqu-tile'));
     expect(icon, findsOneWidget);
     expect(find.text('uniqu'), findsOneWidget);
     expect(t.getCenter(icon).dy, closeTo(300, 1));
