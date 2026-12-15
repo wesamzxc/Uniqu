@@ -57,22 +57,29 @@ class ListingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(_owned ? 13 : 10);
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Material(
-        clipBehavior: _owned ? Clip.none : Clip.antiAlias,
-        color: context.colors.surface,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: context.colors.outline),
-          borderRadius: radius,
-        ),
-        child: InkWell(
-          borderRadius: _owned ? radius : null,
-          onTap: () => Navigator.of(context).pushNamed(
-            _owned ? editListingRoute : listingDetailsRoute,
-            arguments: listing,
+    return _HoverBorder(
+      radius: radius,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Material(
+          clipBehavior: _owned ? Clip.none : Clip.antiAlias,
+          color: context.colors.surface,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(
+              color: !_owned && !context.dark
+                  ? const Color(0xFFFFFFFF)
+                  : context.colors.outline,
+            ),
+            borderRadius: radius,
           ),
-          child: _owned ? _row(context) : _grid(context),
+          child: InkWell(
+            borderRadius: _owned ? radius : null,
+            onTap: () => Navigator.of(context).pushNamed(
+              _owned ? editListingRoute : listingDetailsRoute,
+              arguments: listing,
+            ),
+            child: _owned ? _row(context) : _grid(context),
+          ),
         ),
       ),
     );
@@ -103,8 +110,14 @@ class ListingCard extends StatelessWidget {
               ),
               Row(
                 children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 13,
+                    color: context.colors.primary,
+                  ),
+                  const SizedBox(width: 2),
                   Expanded(
-                    flex: 2,
+                    flex: 3,
                     child: Text(
                       listing.branch,
                       maxLines: 1,
@@ -191,6 +204,33 @@ class ListingCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
+  );
+}
+
+class _HoverBorder extends StatefulWidget {
+  const _HoverBorder({required this.radius, required this.child});
+  final BorderRadius radius;
+  final Widget child;
+  @override
+  State<_HoverBorder> createState() => _HoverBorderState();
+}
+
+class _HoverBorderState extends State<_HoverBorder> {
+  bool hovered = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => hovered = true),
+    onExit: (_) => setState(() => hovered = false),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: widget.radius,
+        border: hovered
+            ? Border.all(color: context.colors.primary, width: 2)
+            : null,
+      ),
+      child: widget.child,
     ),
   );
 }

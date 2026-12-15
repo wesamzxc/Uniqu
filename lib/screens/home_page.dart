@@ -20,8 +20,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _search = TextEditingController();
-  String _branch = 'كل الفروع';
   bool _branchMenuOpen = false;
+  String _branch = 'كل الفروع';
   String? _category;
 
   late final _market = BackendScope.of(context).watchMarket();
@@ -49,12 +49,6 @@ class _HomePageState extends State<HomePage> {
               listing.title.toLowerCase().contains(query),
         )
         .toList();
-  }
-
-  Future<void> _selectMoreCategories(BuildContext anchor) async {
-    FocusScope.of(context).unfocus();
-    final category = await SelectCategory.showMore(anchor, selected: _category);
-    if (category != null && mounted) setState(() => _category = category);
   }
 
   @override
@@ -88,6 +82,22 @@ class _HomePageState extends State<HomePage> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: [
+                      SliverAppBar(
+                        primary: false,
+                        automaticallyImplyLeading: false,
+                        toolbarHeight: 52,
+                        floating: true,
+                        snap: true,
+                        backgroundColor: Theme.of(context)
+                            .scaffoldBackgroundColor,
+                        surfaceTintColor: Colors.transparent,
+                        scrolledUnderElevation: 0,
+                        titleSpacing: 14,
+                        title: Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: _buildHeader(),
+                        ),
+                      ),
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
                         sliver: SliverToBoxAdapter(
@@ -96,7 +106,6 @@ class _HomePageState extends State<HomePage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _buildHeader(),
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 6),
                                   child: Divider(
@@ -207,16 +216,12 @@ class _HomePageState extends State<HomePage> {
           child: Align(
             alignment: Alignment.centerRight,
             child: Builder(
-              builder: (anchor) => IconButton.filled(
+              builder: (anchor) => IconButton(
                 tooltip: 'فتح القائمة',
                 onPressed: () => HamburgerMenu.show(anchor),
                 style: IconButton.styleFrom(
-                  backgroundColor: context.colors.surfaceContainerHighest,
                   foregroundColor: context.heading,
                   fixedSize: const Size(48, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
                 icon: const Icon(Icons.menu),
               ),
@@ -234,119 +239,51 @@ class _HomePageState extends State<HomePage> {
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth.clamp(0.0, 112.0);
-                return SizedBox(
-                  width: width,
-                  child: PopupMenuButton<String>(
-                    tooltip: 'اختيار الفرع',
-                    position: PopupMenuPosition.under,
-                    offset: const Offset(0, 5),
-                    constraints: BoxConstraints(
-                      minWidth: width,
-                      maxWidth: width,
-                    ),
-                    color: context.colors.surface,
-                    surfaceTintColor: Colors.transparent,
-                    elevation: 0,
-                    menuPadding: const EdgeInsets.all(3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: context.colors.outline),
-                    ),
-                    onOpened: () {
-                      FocusScope.of(context).unfocus();
-                      setState(() => _branchMenuOpen = true);
-                    },
-                    onCanceled: () => setState(() => _branchMenuOpen = false),
-                    onSelected: (branch) => setState(() {
-                      _branch = branch;
-                      _branchMenuOpen = false;
-                    }),
-                    itemBuilder: (_) => [
-                      for (final branch in [
-                        'كل الفروع',
-                        ...campusBranches.values,
-                      ])
-                        PopupMenuItem(
-                          value: branch,
-                          height: 38,
-                          padding: EdgeInsets.zero,
-                          child: Semantics(
-                            selected: branch == _branch,
-                            child: Container(
-                              width: double.infinity,
-                              constraints: const BoxConstraints(minHeight: 38),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: branch == _branch
-                                    ? context.colors.surfaceContainerHighest
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                branch,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: context.heading,
-                                  fontFamily: 'UniquTajawal',
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
+            child: CompactSelector(
+              tooltip: 'اختيار الفرع',
+              branch: true,
+              options: ['كل الفروع', ...campusBranches.values],
+              selected: _branch,
+              onOpenChanged: (open) => setState(() => _branchMenuOpen = open),
+              onSelected: (branch) => setState(() => _branch = branch),
+              child: SizedBox(
+                height: 46,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 18,
+                        color: context.colors.primary,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        _branch,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: context.colors.onSurface,
                         ),
+                      ),
+                      const SizedBox(width: 5),
+                      Icon(
+                        _branchMenuOpen ? Icons.expand_less : Icons.expand_more,
+                        size: 18,
+                        color: context.colors.primary,
+                      ),
                     ],
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        border: Border.all(color: context.colors.outline),
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              _branch,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: context.heading,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            _branchMenuOpen
-                                ? Icons.expand_less
-                                : Icons.expand_more,
-                            size: 18,
-                            color: context.heading,
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
         ),
       ],
     ),
   );
-
   Widget _buildSearch() => TextField(
     controller: _search,
     onChanged: (_) => setState(() {}),
@@ -502,11 +439,14 @@ class _HomePageState extends State<HomePage> {
                 selected: _category == tab.category,
                 onPressed: () => setState(() => _category = tab.category),
               ),
-            Builder(
-              builder: (anchor) => _categoryButton(
+            CompactSelector(
+              tooltip: 'المزيد من الفئات',
+              options: listingCategories.values,
+              selected: _category,
+              onSelected: (category) => setState(() => _category = category),
+              child: _categoryButton(
                 moreSelected ? _category! : 'المزيد',
                 selected: moreSelected,
-                onPressed: () => _selectMoreCategories(anchor),
               ),
             ),
           ],
@@ -518,7 +458,7 @@ class _HomePageState extends State<HomePage> {
   Widget _categoryButton(
     String label, {
     required bool selected,
-    required VoidCallback onPressed,
+    VoidCallback? onPressed,
   }) => Semantics(
     selected: selected,
     child: Container(
@@ -534,6 +474,7 @@ class _HomePageState extends State<HomePage> {
         onPressed: onPressed,
         style: TextButton.styleFrom(
           foregroundColor: context.heading,
+          disabledForegroundColor: context.heading,
           minimumSize: const Size(63, 35),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,

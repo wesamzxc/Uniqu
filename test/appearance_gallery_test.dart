@@ -65,10 +65,10 @@ void main() {
         greaterThan(t.getBottomRight(find.byIcon(Icons.menu)).dy),
       );
       expect(find.text('مظهر التطبيق'), findsNothing);
-      expect(find.text('عاجي'), findsOneWidget);
+      expect(find.text('فاتح'), findsOneWidget);
       expect(find.text('داكن'), findsOneWidget);
       expect(
-        t.getRect(find.text('عاجي')).center.dx,
+        t.getRect(find.text('فاتح')).center.dx,
         greaterThan(t.getRect(find.text('داكن')).center.dx),
       );
       expect(t.getTopLeft(find.text('داكن')).dx, greaterThan(width / 2));
@@ -131,6 +131,10 @@ void main() {
     expect(find.text('1 / 1'), findsNothing);
     await tap(t, find.byType(ProductPhoto));
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(
+      t.getSize(find.byType(InteractiveViewer)),
+      t.view.physicalSize / t.view.devicePixelRatio,
+    );
     await tap(t, find.byTooltip('إغلاق الصور'));
     expect(find.byType(ProductGallery), findsOneWidget);
   });

@@ -47,9 +47,17 @@ void main() {
         expect(card('رقم البائع'), card('موقع الاستلام'));
         final number = t.widget<Text>(find.text('054 998 1224'));
         expect(number.textDirection, TextDirection.ltr);
-        for (final text in [number, t.widget<Text>(find.text('60 ريال'))]) {
+        final price =
+            t.widget<Text>(find.text('60 ريال')).textSpan! as TextSpan;
+        final digits = price.children!.first as TextSpan;
+        expect(digits.text, '60');
+        expect(
+          digits.style!.color,
+          dark ? const Color(0xFFF1F5F2) : const Color(0xFF244834),
+        );
+        for (final style in [number.style!, digits.style!]) {
           expect(
-            text.style!.fontFeatures,
+            style.fontFeatures,
             contains(const FontFeature.tabularFigures()),
           );
         }

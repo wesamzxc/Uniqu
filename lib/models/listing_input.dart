@@ -22,7 +22,7 @@ const listingCategories = {
   'supplies': 'المستلزمات',
   'devices': 'الأجهزة',
   'housing': 'السكن',
-  'personal': 'المقتنيات الشخصية',
+  'personal': 'المقتنيات',
   'other': 'أخرى',
 };
 

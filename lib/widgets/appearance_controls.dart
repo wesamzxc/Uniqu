@@ -9,7 +9,7 @@ class AppearanceButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final appearance = Appearance.of(context);
     return IconButton(
-      tooltip: context.dark ? 'التبديل إلى العاجي' : 'التبديل إلى الداكن',
+      tooltip: context.dark ? 'التبديل إلى الفاتح' : 'التبديل إلى الداكن',
       onPressed: () => appearance?.change(!context.dark),
       style: IconButton.styleFrom(
         backgroundColor: context.colors.surface,
@@ -63,7 +63,7 @@ class AppearanceSelector extends StatelessWidget {
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(dark ? 'داكن' : 'عاجي', maxLines: 1),
+                      child: Text(dark ? 'داكن' : 'فاتح', maxLines: 1),
                     ),
                   ),
                 ),

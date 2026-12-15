@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/app_routes.dart';
-import '../core/appearance.dart';
 import '../data/marketplace_backend.dart';
 import '../models/listing_input.dart';
 import '../widgets/field_error.dart';
@@ -34,7 +33,6 @@ class _AddListingState extends State<AddListing> {
     ModalRoute.of(context)?.settings.arguments,
   );
   String? _selectedCategory;
-  final GlobalKey _categoryKey = GlobalKey();
   String? _errorMessage;
   bool _isPublishing = false;
 
@@ -136,28 +134,6 @@ class _AddListingState extends State<AddListing> {
     }
   }
 
-  Future<void> _onCategoryPressed() async {
-    FocusScope.of(context).unfocus();
-    if (MediaQuery.of(context).viewInsets.bottom > 0) {
-      // Wait for the keyboard to close so the button position is measured
-      // correctly.
-      await Future.delayed(const Duration(milliseconds: 300));
-      if (!mounted) return;
-    }
-
-    // Measure where the category button is on the screen.
-    Rect? anchor;
-    final box = _categoryKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box != null && box.hasSize) {
-      anchor = box.localToGlobal(Offset.zero) & box.size;
-    }
-
-    final category = await SelectCategory.show(context, anchorRect: anchor);
-    if (category != null && mounted) {
-      setState(() => _selectedCategory = category);
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // UI
   // ---------------------------------------------------------------------------
@@ -190,7 +166,11 @@ class _AddListingState extends State<AddListing> {
           onChanged: (_) => _clearError(),
         ),
         const SizedBox(height: 23),
-        _buildCategorySelector(),
+        ListingSelector(
+          value: _selectedCategory,
+          onSelected: (category) =>
+              setState(() => _selectedCategory = category),
+        ),
         const SizedBox(height: 12),
         ListingLocationFields(
           location: _locationController,
@@ -210,67 +190,6 @@ class _AddListingState extends State<AddListing> {
           FieldError.listing(_errorMessage!),
         ],
       ],
-    );
-  }
-
-  Widget _buildCategorySelector() {
-    return Material(
-      key: _categoryKey,
-      color: context.colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: context.colors.outline),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: _onCategoryPressed,
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 46),
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
-          alignment: Alignment.center,
-          child: Row(
-            children: [
-              Text(
-                'الفئة',
-                textAlign: TextAlign.start,
-                style: TextStyle(
-                  color: context.heading,
-                  fontSize: 14,
-                  fontFamily: 'UniquTajawal',
-                  fontWeight: FontWeight.w700,
-                  height: 1.40,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  _selectedCategory ?? 'اختر الفئة',
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    color: context.colors.onSurface,
-                    fontSize: 13,
-                    fontFamily: 'UniquTajawal',
-                    fontWeight: FontWeight.w400,
-                    height: 1.40,
-                  ),
-                ),
-              ),
-              Text(
-                '▾',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: context.heading,
-                  fontSize: 16,
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w700,
-                  height: 1.40,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
