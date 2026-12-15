@@ -56,7 +56,7 @@ class ListingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(_owned ? 13 : 10);
+    final radius = BorderRadius.circular(_owned ? 13 : 16);
     return _HoverBorder(
       radius: radius,
       child: Directionality(
@@ -64,12 +64,13 @@ class ListingCard extends StatelessWidget {
         child: Material(
           clipBehavior: _owned ? Clip.none : Clip.antiAlias,
           color: context.colors.surface,
+          elevation: _owned ? 0 : 1,
+          shadowColor: Colors.black12,
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            side: BorderSide(
-              color: !_owned && !context.dark
-                  ? const Color(0xFFFFFFFF)
-                  : context.colors.outline,
-            ),
+            side: _owned
+                ? BorderSide(color: context.colors.outline)
+                : BorderSide.none,
             borderRadius: radius,
           ),
           child: InkWell(
