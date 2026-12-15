@@ -102,17 +102,18 @@ void main() {
     t,
   ) async {
     await open(t);
-    expect(
-      find.image(const AssetImage('assets/images/banners/ivory.png')),
-      findsOneWidget,
-    );
+    final art = find.image(const AssetImage('assets/images/banners/ivory.png'));
+    final button = find.bySemanticsLabel('أضف إعلان');
+    expect(art, findsOneWidget);
+    final lightBounds = t.getRect(art);
+    final hitArea = t.getRect(button);
     await tap(t, find.byIcon(Icons.menu));
     await tap(t, find.text('داكن'));
     await tap(t, find.text('سوق الطلاب'));
-    expect(
-      find.image(const AssetImage('assets/images/banners/dark.png')),
-      findsOneWidget,
-    );
+    expect(art, findsNWidgets(2));
+    expect(t.getRect(art.first), lightBounds);
+    expect(t.getRect(art.last), lightBounds);
+    expect(t.getRect(button), hitArea);
     await tap(t, find.bySemanticsLabel('أضف إعلان'));
     expect(
       Theme.of(t.element(find.byType(AddListing))).colorScheme.surface,

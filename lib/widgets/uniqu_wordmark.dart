@@ -31,7 +31,7 @@ class UniquWordmark extends StatelessWidget {
             children: [
               TextSpan(
                 text: 'u',
-                style: TextStyle(color: Color(0xFF95B88B)),
+                style: TextStyle(color: brandSage),
               ),
             ],
           ),
@@ -63,12 +63,18 @@ class UniquWordmark extends StatelessWidget {
             borderRadius: BorderRadius.circular(size * .28),
             child: SizedBox.square(
               dimension: size * 1.21,
-              child: Transform.scale(
-                scale: 1.12,
-                child: Image.asset(
-                  'assets/images/app_icon.png',
-                  excludeFromSemantics: true,
-                  filterQuality: FilterQuality.medium,
+              child: ColoredBox(
+                color: brandSage,
+                child: Transform.scale(
+                  scale: 1.12,
+                  child: ClipPath(
+                    clipper: const _BubbleClipper(),
+                    child: Image.asset(
+                      'assets/images/app_icon.png',
+                      excludeFromSemantics: true,
+                      filterQuality: FilterQuality.medium,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -90,4 +96,31 @@ class UniquWordmark extends StatelessWidget {
       child: logo,
     );
   }
+}
+
+// Keep the original glyph and bubble, with a flat sage tile behind them.
+class _BubbleClipper extends CustomClipper<Path> {
+  const _BubbleClipper();
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    return Path()
+      ..addRRect(
+        RRect.fromLTRBR(
+          .245 * w,
+          .215 * h,
+          .755 * w,
+          .664 * h,
+          Radius.circular(.104 * w),
+        ),
+      )
+      ..moveTo(.305 * w, .664 * h)
+      ..lineTo(.305 * w, .77 * h)
+      ..lineTo(.441 * w, .664 * h)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_BubbleClipper oldClipper) => false;
 }

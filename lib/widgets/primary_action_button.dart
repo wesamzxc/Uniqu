@@ -7,6 +7,7 @@ const _shadow = Color(0x26212B1E);
 class PrimaryActionButton extends StatelessWidget {
   const PrimaryActionButton({
     super.key,
+    this.sageColor,
     required this.onPressed,
     required this.label,
     required this.height,
@@ -17,6 +18,7 @@ class PrimaryActionButton extends StatelessWidget {
 
   const PrimaryActionButton.listing({
     super.key,
+    this.sageColor,
     required this.onPressed,
     required this.label,
   }) : _isListing = true,
@@ -32,29 +34,33 @@ class PrimaryActionButton extends StatelessWidget {
   final double iconSize;
   final bool pinIconToLeft;
   final bool _isListing;
+  final Color? sageColor;
+  bool get sage => sageColor != null;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
+    final radius = sage ? sageRadius : BorderRadius.circular(14);
+    final background = sageColor ?? context.colors.primaryContainer;
+    final foreground = sage ? onBrandSage : Colors.white;
     final button = ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: context.colors.primaryContainer,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: _isListing
-            ? context.colors.primaryContainer
-            : null,
-        disabledForegroundColor: _isListing ? Colors.white : null,
-        elevation: _isListing ? 0 : 3,
-        shadowColor: _shadow,
+        backgroundColor: background,
+        foregroundColor: foreground,
+        disabledBackgroundColor: _isListing ? background : null,
+        disabledForegroundColor: _isListing ? foreground : null,
+        elevation: _isListing || sage ? 0 : 3,
+        surfaceTintColor: sage ? Colors.transparent : null,
+        shadowColor: sage ? Colors.transparent : _shadow,
         minimumSize: _isListing ? Size.fromHeight(height) : null,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
-      child: _buildContent(),
+      child: _buildContent(foreground),
     );
     if (!_isListing) {
       return SizedBox(width: double.infinity, height: height, child: button);
     }
+    if (sage) return button;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
@@ -66,12 +72,12 @@ class PrimaryActionButton extends StatelessWidget {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(Color foreground) {
     final text = Text(
       label,
       textAlign: TextAlign.center,
       style: TextStyle(
-        color: Colors.white,
+        color: foreground,
         fontSize: 16,
         fontFamily: 'UniquTajawal',
         fontWeight: FontWeight.w700,
@@ -82,7 +88,7 @@ class PrimaryActionButton extends StatelessWidget {
     if (iconData == null) return text;
     final actionIcon = Icon(
       iconData,
-      color: Colors.white,
+      color: foreground,
       size: iconSize,
       textDirection: TextDirection.ltr,
     );

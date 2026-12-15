@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/app_routes.dart';
+import '../core/appearance.dart';
 import '../data/marketplace_backend.dart';
 import '../models/listing_input.dart';
 import '../widgets/field_error.dart';
@@ -182,6 +183,7 @@ class _AddListingState extends State<AddListing> {
         ),
         const SizedBox(height: 16),
         PrimaryActionButton.listing(
+          sageColor: actionSage,
           label: 'نشر الإعلان',
           onPressed: _isPublishing ? null : _onPublishPressed,
         ),

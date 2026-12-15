@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+const sageRadius = BorderRadius.all(Radius.circular(9));
+const brandSage = Color(0xFF95B88B);
+const actionSage = Color(0xFF799E70);
+const onBrandSage = Color(0xFF141414);
+
 class Appearance extends InheritedWidget {
   const Appearance({
     super.key,
@@ -31,7 +36,7 @@ ThemeData appTheme(bool dark) {
             ? const Color(0xFF94A698)
             : const Color(0xFF55675E),
         outline: dark ? const Color(0xFF2B3830) : const Color(0xFFDFE6DE),
-        primary: dark ? const Color(0xFF95B88B) : const Color(0xFF244834),
+        primary: dark ? brandSage : const Color(0xFF244834),
         primaryContainer: dark
             ? const Color(0xFF4E8D68)
             : const Color(0xFF384638),

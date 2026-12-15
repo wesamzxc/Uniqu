@@ -342,77 +342,28 @@ class _HomePageState extends State<HomePage> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(11),
-                child: Image.asset(
-                  dark
-                      ? 'assets/images/banners/dark.png'
-                      : 'assets/images/banners/ivory.png',
-                  fit: BoxFit.fill,
-                  semanticLabel: 'سوق الطلاب',
+                child: Semantics(
+                  image: true,
+                  label: 'سوق الطلاب',
+                  child: dark ? const _DarkMarketBanner() : _bannerArt,
                 ),
               ),
-              // Keep the tap target at least as tall as the banner, including
-              // the padding around the action in the supplied artwork.
               Positioned(
                 left: 0,
                 top: 0,
                 bottom: 0,
-                width: width * (dark ? 0.35 : 0.39),
+                width: width * 0.39,
                 child: Semantics(
                   button: true,
                   label: 'أضف إعلان',
                   excludeSemantics: true,
                   onTap: _openAddListing,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (dark)
-                        Center(
-                          child: SizedBox(
-                            width: width * 0.30,
-                            height: (width * 0.10).clamp(32.0, 68.0),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF62896B),
-                                borderRadius: BorderRadius.circular(40),
-                              ),
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                child: FittedBox(
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.add,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        'أضف إعلان',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: _openAddListing,
-                        ),
-                      ),
-                    ],
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: _openAddListing,
+                    ),
                   ),
                 ),
               ),
@@ -522,4 +473,97 @@ class _HomePageState extends State<HomePage> {
       ],
     ),
   );
+}
+
+// Both themes use the same lettering and button artwork.
+const _bannerArt = Image(
+  image: AssetImage('assets/images/banners/ivory.png'),
+  fit: BoxFit.fill,
+  excludeFromSemantics: true,
+);
+
+class _DarkMarketBanner extends StatelessWidget {
+  const _DarkMarketBanner();
+
+  // Map the artwork's light background to charcoal and its lettering to white.
+  static const _facade = ColorFilter.matrix(<double>[
+    -1.28,
+    0,
+    0,
+    0,
+    303,
+    -1.25,
+    0,
+    0,
+    0,
+    302,
+    -1.27,
+    0,
+    0,
+    0,
+    302,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ]);
+
+  // The button fill has red=248 and the lettering red=47. Retain the
+  // anti-aliased edges while mapping those endpoints to #62896B and white.
+  static const _action = ColorFilter.matrix(<double>[
+    -157 / 201,
+    0,
+    0,
+    0,
+    98 + 248 * 157 / 201,
+    -118 / 201,
+    0,
+    0,
+    0,
+    137 + 248 * 118 / 201,
+    -148 / 201,
+    0,
+    0,
+    0,
+    107 + 248 * 148 / 201,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ]);
+
+  @override
+  Widget build(BuildContext context) => const Stack(
+    fit: StackFit.expand,
+    children: [
+      ColorFiltered(colorFilter: _facade, child: _bannerArt),
+      ClipRRect(
+        clipper: _BannerButtonClipper(),
+        child: ColorFiltered(colorFilter: _action, child: _bannerArt),
+      ),
+    ],
+  );
+}
+
+class _BannerButtonClipper extends CustomClipper<RRect> {
+  const _BannerButtonClipper();
+
+  @override
+  RRect getClip(Size size) {
+    // Button bounds in the original 724 × 114 artwork.
+    final x = size.width / 724;
+    final y = size.height / 114;
+    return RRect.fromLTRBR(
+      29 * x,
+      19 * y,
+      267 * x,
+      95 * y,
+      Radius.elliptical(20 * x, 20 * y),
+    );
+  }
+
+  @override
+  bool shouldReclip(_BannerButtonClipper oldClipper) => false;
 }

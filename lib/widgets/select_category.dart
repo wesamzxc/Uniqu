@@ -62,9 +62,7 @@ class CompactSelector extends StatelessWidget {
 
   PopupMenuItem<String> _item(BuildContext context, String label) {
     final active = selected == label;
-    final ink = context.dark && !active
-        ? Colors.white
-        : const Color(0xff141414);
+    final ink = context.dark && !active ? Colors.white : onBrandSage;
     return PopupMenuItem<String>(
       value: label,
       height: 36,
@@ -74,8 +72,8 @@ class CompactSelector extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
-            color: active ? const Color(0xff95B88B) : null,
-            borderRadius: BorderRadius.circular(9),
+            color: active ? brandSage : null,
+            borderRadius: sageRadius,
           ),
           child: Row(
             textDirection: TextDirection.rtl,

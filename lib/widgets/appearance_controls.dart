@@ -52,13 +52,17 @@ class AppearanceSelector extends StatelessWidget {
                         vertical: 0,
                       ),
                       backgroundColor: dark == context.dark
-                          ? context.colors.primaryContainer
+                          ? actionSage
                           : Colors.transparent,
                       foregroundColor: dark == context.dark
-                          ? Colors.white
-                          : context.colors.onSurfaceVariant,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
+                          ? onBrandSage
+                          : context.colors.onSurface,
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: sageRadius,
                       ),
                     ),
                     child: FittedBox(
