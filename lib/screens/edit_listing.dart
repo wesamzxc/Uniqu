@@ -233,6 +233,7 @@ class _EditListingState extends State<EditListing> {
               ] else
                 const SizedBox(height: 24),
               PrimaryActionButton.listing(
+                sageColor: actionSage,
                 label: 'حفظ التعديلات ✓',
                 onPressed: _isSaving ? null : _onSavePressed,
               ),

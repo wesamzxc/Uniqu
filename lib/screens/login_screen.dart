@@ -127,7 +127,7 @@ class _UniquState extends State<LoginScreen> {
         ],
         const SizedBox(height: 24),
         PrimaryActionButton(
-          sage: true,
+          sageColor: context.dark ? brandSage : actionSage,
           height: 54,
           onPressed: _busy ? null : _login,
           label: 'تسجيل الدخول',

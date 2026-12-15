@@ -52,7 +52,7 @@ class AppearanceSelector extends StatelessWidget {
                         vertical: 0,
                       ),
                       backgroundColor: dark == context.dark
-                          ? brandSage
+                          ? actionSage
                           : Colors.transparent,
                       foregroundColor: dark == context.dark
                           ? onBrandSage

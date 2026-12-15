@@ -117,7 +117,7 @@ class AccountButton extends StatelessWidget {
     onPressed: pressed,
     style: FilledButton.styleFrom(
       minimumSize: const Size(double.infinity, 48),
-      backgroundColor: sage ? brandSage : context.colors.primaryContainer,
+      backgroundColor: sage ? actionSage : context.colors.primaryContainer,
       foregroundColor: sage ? onBrandSage : Colors.white,
       surfaceTintColor: sage ? Colors.transparent : null,
       shape: RoundedRectangleBorder(

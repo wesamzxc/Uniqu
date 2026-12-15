@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 const sageRadius = BorderRadius.all(Radius.circular(9));
 const brandSage = Color(0xFF95B88B);
+const actionSage = Color(0xFF799E70);
 const onBrandSage = Color(0xFF141414);
 
 class Appearance extends InheritedWidget {
