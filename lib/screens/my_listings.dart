@@ -37,6 +37,7 @@ class _MyListingsState extends State<MyListings> {
       footer: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: PrimaryActionButton.listing(
+          sage: true,
           label: 'إضافة إعلان جديد',
           onPressed: () => _onAddListingPressed(context),
         ),

@@ -108,7 +108,8 @@ class PageHeading extends StatelessWidget {
 }
 
 class AccountButton extends StatelessWidget {
-  const AccountButton(this.label, this.pressed, {super.key});
+  const AccountButton(this.label, this.pressed, {super.key, this.sage = false});
+  final bool sage;
   final String label;
   final VoidCallback pressed;
   @override
@@ -116,8 +117,8 @@ class AccountButton extends StatelessWidget {
     onPressed: pressed,
     style: FilledButton.styleFrom(
       minimumSize: const Size(double.infinity, 48),
-      backgroundColor: context.colors.primaryContainer,
-      foregroundColor: Colors.white,
+      backgroundColor: sage ? brandSage : context.colors.primaryContainer,
+      foregroundColor: sage ? onBrandSage : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     child: Text(

@@ -74,7 +74,7 @@ class HamburgerMenu extends StatelessWidget {
       34.0,
     );
     Widget action(IconData icon, String label, [String? route]) {
-      final color = route == null ? context.colors.error : context.heading;
+      final color = route == null ? context.colors.error : brandSage;
       return Semantics(
         button: true,
         child: InkWell(

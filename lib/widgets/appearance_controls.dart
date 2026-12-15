@@ -52,10 +52,10 @@ class AppearanceSelector extends StatelessWidget {
                         vertical: 0,
                       ),
                       backgroundColor: dark == context.dark
-                          ? context.colors.primaryContainer
+                          ? brandSage
                           : Colors.transparent,
                       foregroundColor: dark == context.dark
-                          ? Colors.white
+                          ? onBrandSage
                           : context.colors.onSurfaceVariant,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(9),
