@@ -31,13 +31,13 @@ ThemeData appTheme(bool dark) {
             ? const Color(0xFF94A698)
             : const Color(0xFF55675E),
         outline: dark ? const Color(0xFF2B3830) : const Color(0xFFDFE6DE),
-        primary: dark ? const Color(0xFF95B88B) : const Color(0xFF18553F),
+        primary: dark ? const Color(0xFF95B88B) : const Color(0xFF244834),
         primaryContainer: dark
             ? const Color(0xFF4E8D68)
-            : const Color(0xFF18553F),
+            : const Color(0xFF384638),
         surfaceContainerHighest: dark
             ? const Color(0xFF26362C)
-            : const Color(0xFFE6EFE3),
+            : const Color(0xFFE8EDDF),
         error: dark ? const Color(0xFFFFABA0) : const Color(0xFFA33930),
         errorContainer: dark
             ? const Color(0xFF422520)

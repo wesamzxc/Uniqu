@@ -125,7 +125,7 @@ class HamburgerMenu extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: context.colors.surface,
+        color: context.dark ? context.colors.surface : const Color(0xFFFFFEFA),
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.black38,
         elevation: 6,

@@ -13,7 +13,7 @@ class ListingHeader extends StatelessWidget {
     child: Row(
       children: [
         Material(
-          color: context.colors.surfaceContainerHighest,
+          type: MaterialType.transparency,
           borderRadius: BorderRadius.circular(12),
           child: Builder(
             builder: (anchor) => InkWell(

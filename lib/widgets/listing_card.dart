@@ -65,7 +65,11 @@ class ListingCard extends StatelessWidget {
           clipBehavior: _owned ? Clip.none : Clip.antiAlias,
           color: context.colors.surface,
           shape: RoundedRectangleBorder(
-            side: BorderSide(color: context.colors.outline),
+            side: BorderSide(
+              color: !_owned && !context.dark
+                  ? const Color(0xFFFFFFFF)
+                  : context.colors.outline,
+            ),
             borderRadius: radius,
           ),
           child: InkWell(

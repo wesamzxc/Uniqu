@@ -53,7 +53,7 @@ void main() {
         expect(digits.text, '60');
         expect(
           digits.style!.color,
-          dark ? const Color(0xFFF1F5F2) : const Color(0xFF18553F),
+          dark ? const Color(0xFFF1F5F2) : const Color(0xFF244834),
         );
         for (final style in [number.style!, digits.style!]) {
           expect(

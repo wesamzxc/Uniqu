@@ -216,16 +216,12 @@ class _HomePageState extends State<HomePage> {
           child: Align(
             alignment: Alignment.centerRight,
             child: Builder(
-              builder: (anchor) => IconButton.filled(
+              builder: (anchor) => IconButton(
                 tooltip: 'فتح القائمة',
                 onPressed: () => HamburgerMenu.show(anchor),
                 style: IconButton.styleFrom(
-                  backgroundColor: context.colors.surfaceContainerHighest,
                   foregroundColor: context.heading,
                   fixedSize: const Size(48, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
                 icon: const Icon(Icons.menu),
               ),

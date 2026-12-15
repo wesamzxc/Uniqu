@@ -37,7 +37,7 @@ class AccountLayout extends StatelessWidget {
                           BackendScope.maybeOf(context)?.account?.verified ==
                               true)
                         Builder(
-                          builder: (ctx) => IconButton.filledTonal(
+                          builder: (ctx) => IconButton(
                             tooltip: 'فتح القائمة',
                             onPressed: () => HamburgerMenu.show(ctx),
                             icon: Icon(Icons.menu, color: context.heading),
