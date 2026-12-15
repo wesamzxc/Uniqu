@@ -38,7 +38,7 @@ class PrimaryActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
+    final radius = sage ? sageRadius : BorderRadius.circular(14);
     final background = sage ? brandSage : context.colors.primaryContainer;
     final foreground = sage ? onBrandSage : Colors.white;
     final button = ElevatedButton(
@@ -48,8 +48,9 @@ class PrimaryActionButton extends StatelessWidget {
         foregroundColor: foreground,
         disabledBackgroundColor: _isListing ? background : null,
         disabledForegroundColor: _isListing ? foreground : null,
-        elevation: _isListing ? 0 : 3,
-        shadowColor: _shadow,
+        elevation: _isListing || sage ? 0 : 3,
+        surfaceTintColor: sage ? Colors.transparent : null,
+        shadowColor: sage ? Colors.transparent : _shadow,
         minimumSize: _isListing ? Size.fromHeight(height) : null,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
@@ -58,6 +59,7 @@ class PrimaryActionButton extends StatelessWidget {
     if (!_isListing) {
       return SizedBox(width: double.infinity, height: height, child: button);
     }
+    if (sage) return button;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,

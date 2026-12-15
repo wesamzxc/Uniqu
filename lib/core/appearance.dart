@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+const sageRadius = BorderRadius.all(Radius.circular(9));
 const brandSage = Color(0xFF95B88B);
 const onBrandSage = Color(0xFF141414);
 

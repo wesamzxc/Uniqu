@@ -119,7 +119,10 @@ class AccountButton extends StatelessWidget {
       minimumSize: const Size(double.infinity, 48),
       backgroundColor: sage ? brandSage : context.colors.primaryContainer,
       foregroundColor: sage ? onBrandSage : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      surfaceTintColor: sage ? Colors.transparent : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: sage ? sageRadius : BorderRadius.circular(14),
+      ),
     ),
     child: Text(
       label,
