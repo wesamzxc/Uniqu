@@ -40,7 +40,7 @@ class ListingCard extends StatelessWidget {
           TextSpan(
             text: 'ريال',
             style: TextStyle(
-              color: context.colors.onSurfaceVariant,
+              color: _owned ? context.colors.onSurfaceVariant : context.heading,
               fontSize: currencySize,
               fontFamily: fontFamily,
               fontWeight: FontWeight.w600,
@@ -59,18 +59,14 @@ class ListingCard extends StatelessWidget {
     final radius = BorderRadius.circular(_owned ? 13 : 16);
     return _HoverBorder(
       radius: radius,
+      market: !_owned,
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Material(
           clipBehavior: _owned ? Clip.none : Clip.antiAlias,
           color: context.colors.surface,
-          elevation: _owned ? 0 : 1,
-          shadowColor: Colors.black12,
-          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            side: _owned
-                ? BorderSide(color: context.colors.outline)
-                : BorderSide.none,
+            side: BorderSide(color: context.colors.outline),
             borderRadius: radius,
           ),
           child: InkWell(
@@ -89,10 +85,10 @@ class ListingCard extends StatelessWidget {
   Widget _grid(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SizedBox(height: 115, child: ProductPhoto(listing)),
+      SizedBox(height: 120, child: ProductPhoto(listing)),
       Expanded(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -104,8 +100,8 @@ class ListingCard extends StatelessWidget {
                   style: TextStyle(
                     color: context.colors.onSurface,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    height: 1.29,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
                   ),
                 ),
               ),
@@ -114,7 +110,7 @@ class ListingCard extends StatelessWidget {
                   Icon(
                     Icons.location_on_outlined,
                     size: 13,
-                    color: context.colors.primary,
+                    color: context.colors.onSurfaceVariant,
                   ),
                   const SizedBox(width: 2),
                   Expanded(
@@ -210,7 +206,12 @@ class ListingCard extends StatelessWidget {
 }
 
 class _HoverBorder extends StatefulWidget {
-  const _HoverBorder({required this.radius, required this.child});
+  const _HoverBorder({
+    required this.radius,
+    required this.market,
+    required this.child,
+  });
+  final bool market;
   final BorderRadius radius;
   final Widget child;
   @override
@@ -228,10 +229,29 @@ class _HoverBorderState extends State<_HoverBorder> {
       decoration: BoxDecoration(
         borderRadius: widget.radius,
         border: hovered
-            ? Border.all(color: context.colors.primary, width: 2)
+            ? Border.all(
+                color: widget.market
+                    ? const Color(0xff95b88b)
+                    : context.colors.primary,
+                width: widget.market ? 1 : 2,
+              )
             : null,
       ),
-      child: widget.child,
+      child: widget.market
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: widget.radius,
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x0611281A),
+                    offset: Offset(0, 2),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+              child: widget.child,
+            )
+          : widget.child,
     ),
   );
 }

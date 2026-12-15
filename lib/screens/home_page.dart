@@ -181,14 +181,14 @@ class _HomePageState extends State<HomePage> {
                                 gridDelegate:
                                     SliverGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: columns,
-                                      crossAxisSpacing: 10,
-                                      mainAxisSpacing: 10,
+                                      crossAxisSpacing: 12,
+                                      mainAxisSpacing: 12,
                                       mainAxisExtent:
-                                          193 +
+                                          207 +
                                           (MediaQuery.textScalerOf(context)
                                                       .scale(14) -
                                                   14) *
-                                              4,
+                                              4.5,
                                     ),
                                 itemCount: listings.length,
                                 itemBuilder: (_, index) =>
