@@ -31,7 +31,7 @@ class UniquWordmark extends StatelessWidget {
             children: [
               TextSpan(
                 text: 'u',
-                style: TextStyle(color: brandSage),
+                style: TextStyle(color: actionSage),
               ),
             ],
           ),
@@ -64,7 +64,7 @@ class UniquWordmark extends StatelessWidget {
             child: SizedBox.square(
               dimension: size * 1.21,
               child: ColoredBox(
-                color: brandSage,
+                color: actionSage,
                 child: Transform.scale(
                   scale: 1.12,
                   child: ClipPath(
