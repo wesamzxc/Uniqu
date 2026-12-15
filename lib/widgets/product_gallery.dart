@@ -238,6 +238,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
         body: Directionality(
           textDirection: TextDirection.rtl,
           child: Stack(
+            fit: StackFit.expand,
             children: [
               Positioned.fill(
                 child: PageView.builder(
@@ -259,18 +260,21 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                   ),
                 ),
               ),
-              SafeArea(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      tooltip: 'إغلاق الصور',
-                      color: Colors.white,
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
-                    ),
-                    if (count > 1) _Counter(selected, count),
-                  ],
+              Align(
+                alignment: Alignment.topCenter,
+                child: SafeArea(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        tooltip: 'إغلاق الصور',
+                        color: Colors.white,
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                      ),
+                      if (count > 1) _Counter(selected, count),
+                    ],
+                  ),
                 ),
               ),
             ],

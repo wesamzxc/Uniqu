@@ -6,6 +6,7 @@ import '../models/listing_input.dart';
 import 'listing_field.dart';
 import 'listing_image_picker.dart';
 import 'listing_page.dart';
+import 'select_category.dart';
 
 /// Common listing inputs. The edit form keeps its more compact description.
 class ListingFormFields extends StatelessWidget {
@@ -123,19 +124,10 @@ class ListingLocationFields extends StatelessWidget {
         inputFormatters: [LengthLimitingTextInputFormatter(160)],
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        initialValue: branchId,
-        isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'الفرع',
-          border: OutlineInputBorder(),
-        ),
-        hint: const Text('اختر الفرع'),
-        items: [
-          for (final branch in campusBranches.entries)
-            DropdownMenuItem(value: branch.key, child: Text(branch.value)),
-        ],
-        onChanged: onSelectBranch,
+      ListingSelector(
+        branch: true,
+        value: campusBranches[branchId],
+        onSelected: (label) => onSelectBranch(branchIdForLabel(label)),
       ),
     ],
   );

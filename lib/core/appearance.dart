@@ -25,19 +25,19 @@ ThemeData appTheme(bool dark) {
         seedColor: const Color(0xFF244834),
         brightness: dark ? Brightness.dark : Brightness.light,
       ).copyWith(
-        surface: dark ? const Color(0xFF1A231E) : const Color(0xFFFFFEFA),
-        onSurface: dark ? const Color(0xFFF1F5F2) : const Color(0xFF232C24),
+        surface: dark ? const Color(0xFF1A231E) : const Color(0xFFFFFFFF),
+        onSurface: dark ? const Color(0xFFF1F5F2) : const Color(0xFF14241D),
         onSurfaceVariant: dark
             ? const Color(0xFF94A698)
-            : const Color(0xFF586656),
-        outline: dark ? const Color(0xFF2B3830) : const Color(0xFFD2DBCD),
-        primary: dark ? const Color(0xFF95B88B) : const Color(0xFF244834),
+            : const Color(0xFF55675E),
+        outline: dark ? const Color(0xFF2B3830) : const Color(0xFFDFE6DE),
+        primary: dark ? const Color(0xFF95B88B) : const Color(0xFF18553F),
         primaryContainer: dark
             ? const Color(0xFF4E8D68)
-            : const Color(0xFF384638),
+            : const Color(0xFF18553F),
         surfaceContainerHighest: dark
             ? const Color(0xFF26362C)
-            : const Color(0xFFE8EDDF),
+            : const Color(0xFFE6EFE3),
         error: dark ? const Color(0xFFFFABA0) : const Color(0xFFA33930),
         errorContainer: dark
             ? const Color(0xFF422520)
@@ -48,7 +48,7 @@ ThemeData appTheme(bool dark) {
     fontFamily: 'UniquTajawal',
     scaffoldBackgroundColor: dark
         ? const Color(0xFF111713)
-        : const Color(0xFFF4F7F0),
+        : const Color(0xFFF7F8F4),
     dividerColor: colors.outline,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

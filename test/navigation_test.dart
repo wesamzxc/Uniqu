@@ -76,7 +76,7 @@ void main() {
     await tester.enterText(fields.last, 'البوابة الشرقية');
     await press('نشر الإعلان');
     expect(find.text('يرجى اختيار الفرع'), findsOneWidget);
-    final branch = find.byType(DropdownButtonFormField<String>);
+    final branch = find.text('اختر الفرع');
     await tester.ensureVisible(branch);
     await tester.tap(branch);
     await tester.pumpAndSettle();
