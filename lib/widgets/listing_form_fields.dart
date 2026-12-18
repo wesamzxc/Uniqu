@@ -39,7 +39,11 @@ class ListingFormFields extends StatelessWidget {
       return;
     }
     try {
-      final picked = await ImagePicker().pickMultiImage(imageQuality: 85);
+      final picked = await ImagePicker().pickMultiImage(
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
+      );
       if (!context.mounted || picked.isEmpty) return;
       final remaining = maxPhotos - images.length;
       onAdd(picked.take(remaining).toList());

@@ -85,7 +85,19 @@ class ListingCard extends StatelessWidget {
   Widget _grid(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SizedBox(height: 120, child: ProductPhoto(listing)),
+      SizedBox(
+        height: 120,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+            return ProductPhoto(
+              listing,
+              cacheWidth: (constraints.maxWidth * pixelRatio).round(),
+              cacheHeight: (constraints.maxHeight * pixelRatio).round(),
+            );
+          },
+        ),
+      ),
       Expanded(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
@@ -151,58 +163,65 @@ class ListingCard extends StatelessWidget {
     ],
   );
 
-  Widget _row(BuildContext context) => Padding(
-    // start = right side in RTL (where the image is)
-    padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 12, 7),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 93,
-              height: 75,
-              child: ProductPhoto(listing),
-            ),
-          ),
-          const SizedBox(width: 17),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 1, bottom: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    listing.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      color: context.colors.onSurface,
-                      fontSize: 14,
-                      fontFamily: 'UniquTajawal',
-                      fontWeight: FontWeight.w700,
-                      height: 1.36,
-                    ),
-                  ),
-                  _buildPriceText(
-                    context,
-                    numberSize: 13,
-                    currencySize: 9.5,
-                    numberWeight: FontWeight.w400,
-                    fontFamily: 'UniquTajawal',
-                    textAlign: TextAlign.start,
-                  ),
-                ],
+  Widget _row(BuildContext context) {
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    return Padding(
+      // start = right side in RTL (where the image is)
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 12, 7),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 93,
+                height: 75,
+                child: ProductPhoto(
+                  listing,
+                  cacheWidth: (93 * pixelRatio).round(),
+                  cacheHeight: (75 * pixelRatio).round(),
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 17),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 1, bottom: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      listing.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.start,
+                      style: TextStyle(
+                        color: context.colors.onSurface,
+                        fontSize: 14,
+                        fontFamily: 'UniquTajawal',
+                        fontWeight: FontWeight.w700,
+                        height: 1.36,
+                      ),
+                    ),
+                    _buildPriceText(
+                      context,
+                      numberSize: 13,
+                      currencySize: 9.5,
+                      numberWeight: FontWeight.w400,
+                      fontFamily: 'UniquTajawal',
+                      textAlign: TextAlign.start,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _HoverBorder extends StatefulWidget {

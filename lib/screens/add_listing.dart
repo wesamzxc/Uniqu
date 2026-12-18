@@ -10,6 +10,7 @@ import '../widgets/listing_form_fields.dart';
 import '../widgets/listing_page.dart';
 import '../widgets/primary_action_button.dart';
 import '../widgets/select_category.dart';
+import 'loading_screen.dart';
 
 class AddListing extends StatefulWidget {
   const AddListing({super.key});
@@ -140,57 +141,62 @@ class _AddListingState extends State<AddListing> {
 
   @override
   Widget build(BuildContext context) {
-    return ListingPage(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(20, 13, 20, 24),
-      title: 'إضافة إعلان',
-      children: [
-        const SizedBox(height: 25),
-        ListingFormFields(
-          images: [for (final image in _images) image.path],
-          onAdd: (paths) => setState(() => _images.addAll(paths)),
-          onRemove: (index) => setState(() => _images.removeAt(index)),
-          name: _nameController,
-          price: _priceController,
-          description: _descriptionController,
-          onChanged: (_) => _clearError(),
-        ),
-        const SizedBox(height: 12),
-        ListingField(
-          label: 'رقم التواصل',
-          labelGap: 6,
-          controller: _phoneController,
-          hint: '05X XXX XXXX',
-          keyboardType: TextInputType.phone,
-          inputFormatters: phoneInputFormatters,
-          onChanged: (_) => _clearError(),
-        ),
-        const SizedBox(height: 23),
-        ListingSelector(
-          value: _selectedCategory,
-          onSelected: (category) =>
-              setState(() => _selectedCategory = category),
-        ),
-        const SizedBox(height: 12),
-        ListingLocationFields(
-          location: _locationController,
-          branchId: _branchId,
-          onSelectBranch: (id) => setState(() {
-            _branchId = id;
-            _errorMessage = null;
-          }),
-        ),
-        const SizedBox(height: 16),
-        PrimaryActionButton.listing(
-          flat: true,
-          label: 'نشر الإعلان',
-          onPressed: _isPublishing ? null : _onPublishPressed,
-        ),
-        if (_errorMessage != null) ...[
-          const SizedBox(height: 8),
-          FieldError.listing(_errorMessage!),
+    return LoadingOverlay(
+      isLoading: _isPublishing,
+      message: 'جارٍ نشر إعلانك…',
+      blockBack: true,
+      child: ListingPage(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(20, 13, 20, 24),
+        title: 'إضافة إعلان',
+        children: [
+          const SizedBox(height: 25),
+          ListingFormFields(
+            images: [for (final image in _images) image.path],
+            onAdd: (paths) => setState(() => _images.addAll(paths)),
+            onRemove: (index) => setState(() => _images.removeAt(index)),
+            name: _nameController,
+            price: _priceController,
+            description: _descriptionController,
+            onChanged: (_) => _clearError(),
+          ),
+          const SizedBox(height: 12),
+          ListingField(
+            label: 'رقم التواصل',
+            labelGap: 6,
+            controller: _phoneController,
+            hint: '05X XXX XXXX',
+            keyboardType: TextInputType.phone,
+            inputFormatters: phoneInputFormatters,
+            onChanged: (_) => _clearError(),
+          ),
+          const SizedBox(height: 23),
+          ListingSelector(
+            value: _selectedCategory,
+            onSelected: (category) =>
+                setState(() => _selectedCategory = category),
+          ),
+          const SizedBox(height: 12),
+          ListingLocationFields(
+            location: _locationController,
+            branchId: _branchId,
+            onSelectBranch: (id) => setState(() {
+              _branchId = id;
+              _errorMessage = null;
+            }),
+          ),
+          const SizedBox(height: 16),
+          PrimaryActionButton.listing(
+            flat: true,
+            label: 'نشر الإعلان',
+            onPressed: _isPublishing ? null : _onPublishPressed,
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 8),
+            FieldError.listing(_errorMessage!),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

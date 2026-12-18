@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,11 +8,46 @@ import '../models/listing_input.dart';
 import '../models/market_listing.dart';
 import '../widgets/listing_header.dart';
 import '../widgets/product_gallery.dart';
+import 'loading_screen.dart';
 
-class ListingDetails extends StatelessWidget {
+class ListingDetails extends StatefulWidget {
   const ListingDetails({super.key, required this.listing});
 
   final MarketListing? listing;
+
+  @override
+  State<ListingDetails> createState() => _ListingDetailsState();
+}
+
+class _ListingDetailsState extends State<ListingDetails> {
+  bool _started = false;
+  bool _loadingImages = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+
+    final urls = widget.listing?.imageUrls ?? const <String>[];
+    if (urls.isEmpty) return;
+
+    _loadingImages = true;
+    unawaited(_precacheImages(urls));
+  }
+
+  Future<void> _precacheImages(List<String> urls) async {
+    try {
+      await Future.wait([
+        for (final url in urls)
+          precacheImage(productImage(url), context).catchError((_) {}),
+      ]).timeout(const Duration(seconds: 10));
+    } catch (_) {
+      // A failed or slow image must never block the page.
+    } finally {
+      if (mounted) setState(() => _loadingImages = false);
+    }
+  }
 
   Future<void> _copyPhone(BuildContext context, String phone) async {
     try {
@@ -28,93 +65,102 @@ class ListingDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final item = listing;
+    final item = widget.listing;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: context.systemBars,
-        child: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Column(
-                  children: [
-                    const ListingHeader(),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: Divider(height: 1, color: context.colors.outline),
-                    ),
-                    Expanded(
-                      child: item == null
-                          ? Center(
-                              child: Text(
-                                'الإعلان غير متاح',
-                                style: TextStyle(
-                                  color: context.colors.onSurface,
-                                  fontSize: 18,
+        child: LoadingOverlay(
+          isLoading: _loadingImages,
+          message: 'جارٍ تحميل الصور…',
+          blockBack: false,
+          child: Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Column(
+                    children: [
+                      const ListingHeader(),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: Divider(
+                          height: 1,
+                          color: context.colors.outline,
+                        ),
+                      ),
+                      Expanded(
+                        child: item == null
+                            ? Center(
+                                child: Text(
+                                  'الإعلان غير متاح',
+                                  style: TextStyle(
+                                    color: context.colors.onSurface,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                              )
+                            : SingleChildScrollView(
+                                padding: const EdgeInsets.only(bottom: 20),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    ProductGallery(item),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          const SizedBox(height: 12),
+                                          _buildTitleAndPrice(context, item),
+                                          const SizedBox(height: 12),
+                                          Text(
+                                            item.description.isEmpty
+                                                ? 'لم يُضف وصف للإعلان'
+                                                : item.description,
+                                            style: TextStyle(
+                                              color: context.colors.onSurface,
+                                              fontSize: 15,
+                                              height: 1.33,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 20),
+                                          _buildInfoCard(
+                                            context,
+                                            label: 'موقع الاستلام',
+                                            value: item.pickupLocation.isEmpty
+                                                ? item.branch
+                                                : item.pickupLocation,
+                                            icon: Icons.location_on_outlined,
+                                          ),
+                                          const SizedBox(height: 10),
+                                          _buildInfoCard(
+                                            context,
+                                            label: 'البائع',
+                                            value: item.sellerName.isEmpty
+                                                ? 'غير محدد'
+                                                : item.sellerName,
+                                            icon: Icons.person_outline,
+                                            badge: item.sellerUniversity,
+                                          ),
+                                          const SizedBox(height: 36),
+                                          _buildContact(
+                                            context,
+                                            item.sellerPhone,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            )
-                          : SingleChildScrollView(
-                              padding: const EdgeInsets.only(bottom: 20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  ProductGallery(item),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        const SizedBox(height: 12),
-                                        _buildTitleAndPrice(context, item),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          item.description.isEmpty
-                                              ? 'لم يُضف وصف للإعلان'
-                                              : item.description,
-                                          style: TextStyle(
-                                            color: context.colors.onSurface,
-                                            fontSize: 15,
-                                            height: 1.33,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 20),
-                                        _buildInfoCard(
-                                          context,
-                                          label: 'موقع الاستلام',
-                                          value: item.pickupLocation.isEmpty
-                                              ? item.branch
-                                              : item.pickupLocation,
-                                          icon: Icons.location_on_outlined,
-                                        ),
-                                        const SizedBox(height: 10),
-                                        _buildInfoCard(
-                                          context,
-                                          label: 'البائع',
-                                          value: item.sellerName.isEmpty
-                                              ? 'غير محدد'
-                                              : item.sellerName,
-                                          icon: Icons.person_outline,
-                                          badge: item.sellerUniversity,
-                                        ),
-                                        const SizedBox(height: 36),
-                                        _buildContact(
-                                          context,
-                                          item.sellerPhone,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
