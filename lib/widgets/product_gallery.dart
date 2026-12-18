@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,9 +10,10 @@ import '../models/market_listing.dart';
 
 ImageProvider productImage(String source) {
   if (source.startsWith('assets/')) return AssetImage(source);
-  if (kIsWeb || source.startsWith('https://') || source.startsWith('http://')) {
-    return NetworkImage(source);
+  if (source.startsWith('https://') || source.startsWith('http://')) {
+    return CachedNetworkImageProvider(source);
   }
+  if (kIsWeb) return NetworkImage(source);
   return FileImage(File(source));
 }
 
@@ -22,11 +24,15 @@ class ProductPhoto extends StatelessWidget {
     this.index = 0,
     this.fit = BoxFit.cover,
     this.fullscreen = false,
+    this.cacheWidth,
+    this.cacheHeight,
   });
   final MarketListing listing;
   final int index;
   final BoxFit fit;
   final bool fullscreen;
+  final int? cacheWidth;
+  final int? cacheHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,11 @@ class ProductPhoto extends StatelessWidget {
       child: listing.imageUrls.isEmpty
           ? fallback
           : Image(
-              image: productImage(listing.imageUrls[index]),
+              image: ResizeImage.resizeIfNeeded(
+                cacheWidth,
+                cacheHeight,
+                productImage(listing.imageUrls[index]),
+              ),
               fit: fit,
               semanticLabel: '${listing.title}، صورة ${index + 1}',
               errorBuilder: (_, _, _) => fallback,
