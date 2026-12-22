@@ -48,7 +48,13 @@ ThemeData appTheme(bool dark) {
             ? const Color(0xFF422520)
             : const Color(0xFFFAEAE7),
       );
+  // In our RTL screens the trailing edge is the left of the label.
+  const actionStyle = ButtonStyle(iconAlignment: IconAlignment.end);
   return ThemeData(
+    elevatedButtonTheme: const ElevatedButtonThemeData(style: actionStyle),
+    outlinedButtonTheme: const OutlinedButtonThemeData(style: actionStyle),
+    filledButtonTheme: const FilledButtonThemeData(style: actionStyle),
+    textButtonTheme: const TextButtonThemeData(style: actionStyle),
     colorScheme: colors,
     fontFamily: 'UniquTajawal',
     scaffoldBackgroundColor: dark

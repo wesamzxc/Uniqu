@@ -104,14 +104,20 @@ class _UniquState extends State<LoginScreen> {
           hint: 'أدخل كلمة المرور',
         ),
         const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () {
+        TextButton.icon(
+          icon: const Icon(Icons.lock_reset_rounded, size: 17),
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerRight,
+            foregroundColor: context.heading,
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: () {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ForgetPassword()),
             );
           },
-          child: Text(
+          label: Text(
             'نسيت كلمة المرور؟',
             style: TextStyle(
               color: context.colors.onSurface,
@@ -133,7 +139,6 @@ class _UniquState extends State<LoginScreen> {
           label: 'تسجيل الدخول',
           icon: Icons.login,
           iconSize: 22,
-          pinIconToLeft: true,
         ),
         const SizedBox(height: 28),
         Wrap(
@@ -149,14 +154,15 @@ class _UniquState extends State<LoginScreen> {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            TextButton(
+            TextButton.icon(
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const RegisterScreen()),
                 );
               },
-              child: Text(
+              icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+              label: Text(
                 'إنشاء حساب',
                 style: TextStyle(
                   color: context.heading,

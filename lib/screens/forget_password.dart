@@ -66,7 +66,6 @@ class _ForgetPasswordState extends State<ForgetPassword> {
   @override
   Widget build(BuildContext context) {
     return AuthPage(
-      header: const AuthHeader(logoSize: 25),
       children: [
         const SizedBox(height: 24),
         Text(

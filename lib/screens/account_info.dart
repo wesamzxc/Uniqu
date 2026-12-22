@@ -34,36 +34,40 @@ class AccountInfo extends StatelessWidget {
               'رابط التحقق يؤكد وصول الطالب إلى بريده الجامعي. عاين الغرض بنفسك واتفق على التسليم يدًا بيد داخل الحرم الجامعي.',
             ],
           };
+    final headingColor = context.dark
+        ? const Color(0xFFA8CD9F)
+        : const Color(0xFF356143);
+    final bodyStyle = TextStyle(
+      fontSize: 17,
+      fontWeight: FontWeight.normal,
+      color: context.dark ? const Color(0xFFE5EBE6) : const Color(0xFF141414),
+      height: 1.6,
+    );
     return AccountLayout(
       menu: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeading(
-            privacy ? 'الشروط وسياسة الخصوصية' : 'عن Uniqu',
-            subtitle: privacy ? null : 'سوق يقرّب طلاب جامعة أم القرى من بعض.',
-          ),
+          if (!privacy) ...[
+            PageHeading('عن Uniqu', color: headingColor),
+            const SizedBox(height: 8),
+            Text('سوق يقرّب طلاب جامعة أم القرى من بعض.', style: bodyStyle),
+          ],
           for (final section in sections.entries) ...[
-            const SizedBox(height: 24),
+            if (!privacy || section.key != sections.keys.first)
+              const SizedBox(height: 24),
             Text(
               section.key,
               style: TextStyle(
-                fontSize: 19,
+                fontSize: privacy ? 24 : 22,
                 fontWeight: FontWeight.bold,
-                color: context.heading,
+                color: headingColor,
               ),
             ),
             for (final paragraph in section.value)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  paragraph,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: context.colors.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-                ),
+                child: Text(paragraph, style: bodyStyle),
               ),
           ],
         ],

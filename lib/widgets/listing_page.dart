@@ -61,23 +61,3 @@ class ListingPage extends StatelessWidget {
     ),
   );
 }
-
-void showListingFeedback(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: context.colors.primaryContainer,
-        duration: const Duration(seconds: 2),
-        content: Text(
-          message,
-          textDirection: TextDirection.rtl,
-          style: const TextStyle(
-            color: Colors.white,
-            fontFamily: 'UniquTajawal',
-          ),
-        ),
-      ),
-    );
-}

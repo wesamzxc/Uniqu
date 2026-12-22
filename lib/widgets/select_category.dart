@@ -13,6 +13,7 @@ class CompactSelector extends StatelessWidget {
     required this.tooltip,
     this.onOpenChanged,
     this.branch = false,
+    this.compactMenu = false,
   });
   final ValueChanged<bool>? onOpenChanged;
   final Iterable<String> options;
@@ -21,8 +22,11 @@ class CompactSelector extends StatelessWidget {
   final Widget child;
   final String tooltip;
   final bool branch;
+  final bool compactMenu;
 
-  static const _icons = {
+  bool get _marketBranches => branch && options.contains('كل الفروع');
+
+  static const categoryIcons = {
     'الكتب': Icons.menu_book_outlined,
     'المستلزمات': Icons.edit_outlined,
     'الأجهزة': Icons.devices_outlined,
@@ -45,7 +49,11 @@ class CompactSelector extends StatelessWidget {
     position: PopupMenuPosition.under,
     offset: const Offset(0, 4),
     constraints: BoxConstraints.tightFor(
-      width: MediaQuery.textScalerOf(context).scale(132).clamp(132.0, 204.0),
+      width: compactMenu
+          ? MediaQuery.textScalerOf(context).scale(84).clamp(84.0, 204.0)
+          : _marketBranches
+          ? MediaQuery.textScalerOf(context).scale(92).clamp(92.0, 204.0)
+          : MediaQuery.textScalerOf(context).scale(132).clamp(132.0, 204.0),
     ),
     color: context.colors.surface,
     surfaceTintColor: Colors.transparent,
@@ -63,38 +71,44 @@ class CompactSelector extends StatelessWidget {
   PopupMenuItem<String> _item(BuildContext context, String label) {
     final active = selected == label;
     final ink = context.dark && !active ? Colors.white : onBrandSage;
+    final labelText = Text(
+      label,
+      textAlign: branch ? TextAlign.center : TextAlign.right,
+      style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700),
+    );
     return PopupMenuItem<String>(
       value: label,
-      height: 36,
+      height: compactMenu
+          ? 30
+          : _marketBranches
+          ? 32
+          : 36,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Semantics(
         selected: active,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          padding: compactMenu || _marketBranches
+              ? const EdgeInsets.symmetric(horizontal: 4, vertical: 4)
+              : const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
             color: active ? brandSage : null,
             borderRadius: sageRadius,
           ),
           child: Row(
             textDirection: TextDirection.rtl,
+            mainAxisAlignment: branch
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             children: [
-              Icon(
-                branch ? Icons.location_on_outlined : _icons[label],
-                size: 16,
-                color: ink,
+              Flexible(
+                child: compactMenu
+                    ? FittedBox(fit: BoxFit.scaleDown, child: labelText)
+                    : labelText,
               ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              if (!branch) ...[
+                const SizedBox(width: 6),
+                Icon(categoryIcons[label], size: 16, color: ink),
+              ],
             ],
           ),
         ),
@@ -109,8 +123,10 @@ class ListingSelector extends StatelessWidget {
     required this.value,
     required this.onSelected,
     this.branch = false,
+    this.compactMenu = false,
   });
   final bool branch;
+  final bool compactMenu;
   final String? value;
   final ValueChanged<String> onSelected;
   @override
@@ -118,6 +134,7 @@ class ListingSelector extends StatelessWidget {
     final label = branch ? 'الفرع' : 'الفئة';
     return CompactSelector(
       branch: branch,
+      compactMenu: compactMenu,
       tooltip: 'اختيار $label',
       options: branch ? campusBranches.values : listingCategories.values,
       selected: value,
@@ -132,6 +149,14 @@ class ListingSelector extends StatelessWidget {
         ),
         child: Row(
           children: [
+            if (branch) ...[
+              Icon(
+                Icons.location_on_outlined,
+                size: 17,
+                color: context.heading,
+              ),
+              const SizedBox(width: 4),
+            ],
             Text(
               label,
               style: TextStyle(

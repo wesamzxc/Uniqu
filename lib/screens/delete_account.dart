@@ -112,17 +112,21 @@ class _DeleteAccountState extends State<DeleteAccount> {
                       Expanded(
                         child: SizedBox(
                           height: 48,
-                          child: OutlinedButton(
+                          child: OutlinedButton.icon(
                             onPressed: () =>
                                 Navigator.pop(dialogContext, false),
                             style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               backgroundColor: context.colors.surface,
                               side: BorderSide(color: context.colors.outline),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
                             ),
-                            child: Text(
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            label: Text(
                               'إلغاء',
                               style: TextStyle(
                                 color: context.heading,
@@ -139,9 +143,12 @@ class _DeleteAccountState extends State<DeleteAccount> {
                       Expanded(
                         child: SizedBox(
                           height: 48,
-                          child: ElevatedButton(
+                          child: ElevatedButton.icon(
                             onPressed: () => Navigator.pop(dialogContext, true),
                             style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               backgroundColor: const Color(0xFFA33931),
                               foregroundColor: Colors.white,
                               elevation: 0,
@@ -149,7 +156,11 @@ class _DeleteAccountState extends State<DeleteAccount> {
                                 borderRadius: BorderRadius.circular(11),
                               ),
                             ),
-                            child: const Text(
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                            ),
+                            label: const Text(
                               'متابعة',
                               style: TextStyle(
                                 color: Colors.white,
@@ -179,7 +190,6 @@ class _DeleteAccountState extends State<DeleteAccount> {
   @override
   Widget build(BuildContext context) {
     return AuthPage(
-      header: const AuthHeader(logoSize: 27),
       children: [
         const SizedBox(height: 32),
         Text(
@@ -311,9 +321,10 @@ class _DeleteAccountState extends State<DeleteAccount> {
         SizedBox(
           width: double.infinity,
           height: 50,
-          child: ElevatedButton(
+          child: ElevatedButton.icon(
             onPressed: _busy ? null : _onDeletePressed,
             style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               backgroundColor: const Color(0xFFA33931),
               foregroundColor: Colors.white,
               disabledBackgroundColor: const Color(0xFFA33931)
@@ -323,7 +334,8 @@ class _DeleteAccountState extends State<DeleteAccount> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: const Text(
               'حذف حسابي نهائيًا',
               style: TextStyle(
                 color: Colors.white,
@@ -340,16 +352,18 @@ class _DeleteAccountState extends State<DeleteAccount> {
         SizedBox(
           width: double.infinity,
           height: 50,
-          child: OutlinedButton(
+          child: OutlinedButton.icon(
             onPressed: () => Navigator.pop(context),
             style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               backgroundColor: context.colors.surface,
               side: BorderSide(color: context.colors.outline),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
               ),
             ),
-            child: Text(
+            icon: const Icon(Icons.close_rounded, size: 18),
+            label: Text(
               'إلغاء',
               style: TextStyle(
                 color: context.heading,

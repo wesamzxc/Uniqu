@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../core/appearance.dart';
 import '../models/listing_input.dart';
 import '../models/market_listing.dart';
+import '../widgets/app_notice.dart';
 import '../widgets/listing_header.dart';
 import '../widgets/product_gallery.dart';
 import 'loading_screen.dart';
@@ -53,12 +54,13 @@ class _ListingDetailsState extends State<ListingDetails> {
     try {
       await Clipboard.setData(ClipboardData(text: phone));
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('تم نسخ رقم البائع')));
+      showNotice(context, 'تم نسخ رقم البائع');
     } on PlatformException {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذّر نسخ الرقم، حاول مجددًا')),
+      showNotice(
+        context,
+        'تعذّر نسخ الرقم، حاول مجددًا',
+        kind: NoticeKind.error,
       );
     }
   }
@@ -185,6 +187,7 @@ class _ListingDetailsState extends State<ListingDetails> {
         ),
       ),
     );
+    final priceColor = context.dark ? Colors.white : const Color(0xFF102719);
     final price = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -199,7 +202,7 @@ class _ListingDetailsState extends State<ListingDetails> {
               text: numericPrice,
               style: TextStyle(
                 fontFeatures: const [FontFeature.tabularFigures()],
-                color: context.heading,
+                color: priceColor,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
@@ -208,7 +211,7 @@ class _ListingDetailsState extends State<ListingDetails> {
             TextSpan(
               text: 'ريال',
               style: TextStyle(
-                color: context.colors.onSurfaceVariant,
+                color: priceColor,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),

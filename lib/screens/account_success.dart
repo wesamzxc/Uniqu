@@ -51,6 +51,9 @@ class AccountSuccess extends StatelessWidget {
               ? 'تسجيل الدخول'
               : 'الصفحة الرئيسية',
           () => accountHome(context),
+          icon: BackendScope.maybeOf(context)?.account == null
+              ? Icons.login_rounded
+              : Icons.home_outlined,
         ),
       ],
     ),

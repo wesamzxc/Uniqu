@@ -64,10 +64,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() => _error = 'استخدم بريد جامعة أم القرى على uqu.edu.sa.');
       return;
     }
-    if (name.length > 120) {
-      setState(() => _error = 'اسم الطالب طويل جدًا');
+
+
+    if (name.length > 40) {
+      setState(() => _error = 'اسم الطالب الثلاثي طويل جدًا');
       return;
     }
+
+    if (name.length < 11) {
+      setState(() => _error = 'اسم الطالب الثلاثي قصير جدًا');
+      return;
+    }
+
     setState(() {
       _error = null;
       _busy = true;
@@ -187,7 +195,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           label: 'إرسال رابط التحقق',
           icon: Icons.send_outlined,
           iconSize: 22,
-          pinIconToLeft: true,
         ),
         const SizedBox(height: 16),
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniqu/core/app_routes.dart';
 import 'package:uniqu/main.dart';
+import 'package:uniqu/widgets/uniqu_wordmark.dart';
 
 import 'support/test_backend.dart';
 
@@ -54,9 +55,33 @@ void main() {
       ];
     });
     addTearDown(() => messenger.setMockMethodCallHandler(picker, null));
+    expect(
+      tester.getCenter(find.byIcon(Icons.publish_rounded)).dx,
+      lessThan(tester.getTopLeft(find.text('نشر الإعلان')).dx),
+    );
     await press('+');
     final fields = find.byType(TextField);
     final phoneField = fields.at(3);
+    await press('نشر الإعلان');
+    expect(find.text('الرجاء كتابة عنوان للإعلان'), findsOneWidget);
+    expect(find.text('الرجاء كتابة وصف للمنتج'), findsOneWidget);
+    await tester.enterText(fields.first, 'اب');
+    await tester.enterText(fields.at(2), 'و' * 9);
+    await tester.pump();
+    expect(find.textContaining('العنوان قصير'), findsOneWidget);
+    expect(find.textContaining('الوصف قصير'), findsOneWidget);
+    await tester.enterText(fields.first, 'ا' * 46);
+    await tester.enterText(fields.at(2), 'و' * 501);
+    await tester.pump();
+    expect(find.textContaining('العنوان طويل'), findsOneWidget);
+    expect(find.textContaining('تجاوزت الحد'), findsOneWidget);
+    await tester.enterText(fields.first, 'ا' * 45);
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(2), 'و' * 500);
+    await tester.pump();
+    expect(find.textContaining('العنوان طويل'), findsNothing);
+    expect(find.textContaining('تجاوزت الحد'), findsNothing);
+    await tester.enterText(fields.at(2), 'طقم أردوينو بحالة ممتازة');
     await tester.enterText(fields.first, '١٢٣ 456');
     await press('نشر الإعلان');
     expect(find.textContaining('حرف واحد'), findsOneWidget);
@@ -80,26 +105,66 @@ void main() {
     await tester.ensureVisible(branch);
     await tester.tap(branch);
     await tester.pumpAndSettle();
+    void checkBranchMenu() {
+      final items = find.byType(PopupMenuItem<String>);
+      expect(items, findsNWidgets(7));
+      expect(tester.getSize(items.first).width, 84);
+      final pin = find.byIcon(Icons.location_on_outlined);
+      expect(find.descendant(of: items, matching: pin), findsNothing);
+      final label = find.text('الفرع');
+      expect(tester.getCenter(pin).dx, greaterThan(tester.getCenter(label).dx));
+      expect(
+        tester.getCenter(label).dy,
+        lessThan(tester.getCenter(find.text('موقع الاستلام')).dy),
+      );
+      expect(
+        tester.getBottomLeft(items.last).dy - tester.getTopLeft(items.first).dy,
+        lessThanOrEqualTo(224),
+      );
+    }
+
+    checkBranchMenu();
     await press('العابدية');
-    await press('نشر الإعلان');
+    final publish = find.text('نشر الإعلان');
+    await tester.ensureVisible(publish);
+    await tester.pumpAndSettle();
+    await tester.tap(publish);
+    await tester.pump();
+    expect(find.text('جارٍ نشر إعلانك…'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('جارٍ نشر إعلانك…'), findsNothing);
     expect(find.text('تم نشر الإعلان'), findsOneWidget);
+    expect(
+      tester.getCenter(find.byIcon(Icons.add_circle_outline_rounded)).dx,
+      lessThan(tester.getTopLeft(find.text('إضافة إعلان جديد')).dx),
+    );
     expect(owned.first.imageUrls, hasLength(2));
     expect(owned.first.branch, 'العابدية');
     expect(owned.first.pickupLocation, 'البوابة الشرقية');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    expect(find.text('تم نشر الإعلان'), findsNothing);
     await press('Arduino 123');
     await tester.pumpAndSettle();
+    final editBranch = find.byTooltip('اختيار الفرع');
+    await tester.ensureVisible(editBranch);
+    await tester.tap(editBranch);
+    await tester.pumpAndSettle();
+    checkBranchMenu();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byIcon(Icons.close).first);
     await tester.tap(find.byIcon(Icons.close).first);
     await tester.pumpAndSettle();
     await tester.enterText(fields.first, '1234');
-    await press('حفظ التعديلات ✓');
+    await press('حفظ التعديلات');
     expect(find.textContaining('حرف واحد'), findsOneWidget);
     await tester.enterText(fields.first, 'كتاب 123');
-    await press('حفظ التعديلات ✓');
+    await press('حفظ التعديلات');
     expect(find.text('تم حفظ تعديلات الإعلان'), findsOneWidget);
     expect(find.text('كتاب 123'), findsOneWidget);
     await press('uniqu');
+    expect(find.text('تم حفظ تعديلات الإعلان'), findsNothing);
     expect(find.text('كتاب 123'), findsOneWidget);
     expect(find.byType(HomePage), findsOneWidget);
     expect(navigator.canPop(), isFalse);
@@ -110,6 +175,23 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(PageView), findsNothing);
+
+    navigator.pushNamed(myListingsRoute);
+    await tester.pumpAndSettle();
+    await press('كتاب 123');
+    await press('حذف الإعلان');
+    await press('حذف');
+    expect(owned, isEmpty);
+    expect(find.text('لا توجد لديك إعلانات حالياً.'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.text('تم حذف الإعلان'), findsOneWidget);
+    expect(
+      tester.getTopRight(find.byIcon(Icons.check_circle_rounded)).dx,
+      lessThan(tester.getTopLeft(find.text('تم حذف الإعلان')).dx),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('تم حذف الإعلان'), findsNothing);
   });
 
   testWidgets('Every hamburger destination replaces the current screen', (
@@ -138,6 +220,17 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(find.byType(screen), findsOneWidget);
+      expect(
+        tester.getCenter(find.byType(UniquWordmark)).dx,
+        closeTo(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio / 2,
+          0.5,
+        ),
+      );
+      expect(
+        find.text('كل الفروع'),
+        screen == HomePage ? findsOneWidget : findsNothing,
+      );
       expect(find.byType(HamburgerMenu), findsNothing);
       expect(navigator.canPop(), isFalse);
       if (label.startsWith('الشروط')) {
@@ -194,6 +287,17 @@ void main() {
         navigator.pushNamed(route);
         await tester.pumpAndSettle();
         expect(find.byType(screen), findsOneWidget);
+        expect(
+          tester.getCenter(find.byType(UniquWordmark)).dx,
+          closeTo(
+            tester.view.physicalSize.width / tester.view.devicePixelRatio / 2,
+            0.5,
+          ),
+        );
+        expect(
+          find.text('كل الفروع'),
+          screen == HomePage ? findsOneWidget : findsNothing,
+        );
         navigator.pop();
         await tester.pumpAndSettle();
         expect(find.byType(MyListings), findsOneWidget);

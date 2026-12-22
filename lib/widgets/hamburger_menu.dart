@@ -25,7 +25,7 @@ class HamburgerMenu extends StatelessWidget {
           if (!anchor.mounted) return const SizedBox.shrink();
           final box = anchor.findRenderObject() as RenderBox;
           final corner = box.localToGlobal(box.size.bottomRight(Offset.zero));
-          final width = math.min(165.0, constraints.maxWidth / 2);
+          final width = math.min(136.0, constraints.maxWidth / 2);
           final top = corner.dy + 4;
           final right = (constraints.maxWidth - corner.dx).clamp(
             4.0,
@@ -69,11 +69,11 @@ class HamburgerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rowHeight = ((MediaQuery.sizeOf(context).height / 3 - 56) / 6).clamp(
+    final rowHeight = ((MediaQuery.sizeOf(context).height / 3 - 48) / 6).clamp(
       24.0,
-      34.0,
+      30.0,
     );
-    Widget action(IconData icon, String label, [String? route]) {
+    Widget action(String label, [String? route]) {
       final color = route == null ? context.colors.error : context.heading;
       return Semantics(
         button: true,
@@ -92,9 +92,7 @@ class HamburgerMenu extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 5),
               child: Row(
                 children: [
-                  Icon(icon, size: 16, color: color),
-                  const SizedBox(width: 7),
-                  Expanded(
+                  Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerRight,
@@ -109,6 +107,10 @@ class HamburgerMenu extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (route == null) ...[
+                    const SizedBox(width: 7),
+                    Icon(Icons.logout_rounded, size: 16, color: color),
+                  ],
                 ],
               ),
             ),
@@ -118,7 +120,7 @@ class HamburgerMenu extends StatelessWidget {
     }
 
     final line = Divider(
-      height: 7,
+      height: 5,
       thickness: 0.6,
       color: context.colors.outline,
     );
@@ -135,19 +137,19 @@ class HamburgerMenu extends StatelessWidget {
           side: BorderSide(color: context.colors.outline, width: 0.6),
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 30, child: AppearanceSelector()),
               line,
-              action(Icons.person_outline_rounded, 'حسابي', profileRoute),
-              action(Icons.storefront_outlined, 'سوق الطلاب', marketRoute),
-              action(Icons.sell_outlined, 'إعلاناتي', myListingsRoute),
-              action(Icons.info_outline_rounded, 'عن التطبيق', aboutRoute),
-              action(Icons.shield_outlined, 'الشروط والخصوصية', privacyRoute),
+              action('حسابي', profileRoute),
+              action('سوق الطلاب', marketRoute),
+              action('إعلاناتي', myListingsRoute),
+              action('عن التطبيق', aboutRoute),
+              action('الشروط والخصوصية', privacyRoute),
               line,
-              action(Icons.logout_rounded, 'تسجيل الخروج'),
+              action('تسجيل الخروج'),
             ],
           ),
         ),

@@ -128,9 +128,11 @@ class _EditListingState extends State<EditListing> {
     try {
       await action(BackendScope.of(context), listing);
       if (!mounted) return;
-      showListingFeedback(context, success);
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        myListingsRoute,
+        (_) => false,
+        arguments: success,
+      );
     } catch (error) {
       if (!mounted) return;
       setState(
@@ -158,13 +160,15 @@ class _EditListingState extends State<EditListing> {
         child: AlertDialog(
           title: const Text('حذف الإعلان؟'),
           actions: [
-            TextButton(
+            TextButton.icon(
               onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('إلغاء'),
+              icon: const Icon(Icons.close_rounded, size: 18),
+              label: const Text('إلغاء'),
             ),
-            FilledButton(
+            FilledButton.icon(
               onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('حذف'),
+              icon: const Icon(Icons.delete_forever_rounded, size: 21),
+              label: const Text('حذف'),
             ),
           ],
         ),
@@ -233,8 +237,9 @@ class _EditListingState extends State<EditListing> {
               ] else
                 const SizedBox(height: 24),
               PrimaryActionButton.listing(
+                icon: Icons.check_rounded,
                 flat: true,
-                label: 'حفظ التعديلات ✓',
+                label: 'حفظ التعديلات',
                 onPressed: _isSaving ? null : _onSavePressed,
               ),
               const SizedBox(height: 16),
@@ -244,14 +249,15 @@ class _EditListingState extends State<EditListing> {
   }
 
   Widget _buildDeleteButton() {
-    return TextButton(
+    return TextButton.icon(
       onPressed: _isSaving ? null : _onDeletePressed,
       style: TextButton.styleFrom(
         foregroundColor: context.colors.error,
         minimumSize: const Size.fromHeight(48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      child: Text(
+      icon: const Icon(Icons.delete_forever_rounded, size: 21),
+      label: Text(
         'حذف الإعلان',
         textAlign: TextAlign.center,
         style: TextStyle(

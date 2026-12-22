@@ -92,8 +92,9 @@ class ListingCard extends StatelessWidget {
             final pixelRatio = MediaQuery.devicePixelRatioOf(context);
             return ProductPhoto(
               listing,
+              fit: BoxFit.cover,
+              // Decode at one dimension so portrait images keep their aspect ratio.
               cacheWidth: (constraints.maxWidth * pixelRatio).round(),
-              cacheHeight: (constraints.maxHeight * pixelRatio).round(),
             );
           },
         ),
@@ -118,24 +119,36 @@ class ListingCard extends StatelessWidget {
                 ),
               ),
               Row(
+                textDirection: TextDirection.rtl,
                 children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 13,
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 2),
                   Expanded(
                     flex: 3,
-                    child: Text(
-                      listing.branch,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.colors.onSurfaceVariant,
-                        fontSize: 12,
-                        height: 1.4,
-                      ),
+                    child: Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            listing.branch,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: context.colors.onSurface,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Transform.translate(
+                          offset: const Offset(0, -2),
+                          child: Icon(
+                            Icons.location_on_outlined,
+                            size: 13,
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Flexible(

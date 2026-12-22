@@ -36,6 +36,27 @@ class _AddListingState extends State<AddListing> {
   String? _selectedCategory;
   String? _errorMessage;
   bool _isPublishing = false;
+  bool _showErrors = false;
+  final _firstError = GlobalKey();
+
+  String? get _titleError {
+    final title = _nameController.text.trim();
+    final length = title.characters.length;
+    if (length == 0) return 'الرجاء كتابة عنوان للإعلان';
+    if (length < 3) return 'العنوان قصير جداً، اكتب 3 أحرف على الأقل';
+    if (length > 45) return 'العنوان طويل، الحد الأقصى 45 حرف';
+    return validateListingName(title);
+  }
+
+  String? get _descriptionError {
+    final length = _descriptionController.text.trim().characters.length;
+    if (length == 0) return 'الرجاء كتابة وصف للمنتج';
+    if (length < 10) {
+      return 'الوصف قصير جداً، اذكر تفاصيل أكثر مثل حالة المنتج أو سبب البيع';
+    }
+    if (length > 500) return 'تجاوزت الحد المسموح للوصف (500 حرف كحد أقصى)';
+    return null;
+  }
 
   final List<XFile> _images = [];
 
@@ -76,7 +97,7 @@ class _AddListingState extends State<AddListing> {
   }
 
   void _clearError() {
-    if (_errorMessage != null) {
+    if (_showErrors || _errorMessage != null) {
       setState(() => _errorMessage = null);
     }
   }
@@ -86,8 +107,20 @@ class _AddListingState extends State<AddListing> {
   // ---------------------------------------------------------------------------
 
   Future<void> _onPublishPressed() async {
+    if (_isPublishing) return;
     FocusScope.of(context).unfocus();
 
+    if (_titleError != null || _descriptionError != null) {
+      setState(() {
+        _showErrors = true;
+        _errorMessage = null;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _firstError.currentContext;
+        if (target != null) Scrollable.ensureVisible(target, alignment: 0.6);
+      });
+      return;
+    }
     final error = _validate();
     if (error != null) {
       setState(() => _errorMessage = error);
@@ -99,6 +132,9 @@ class _AddListingState extends State<AddListing> {
       _errorMessage = null;
     });
     try {
+      // Paint the loading overlay before preparing the upload.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
       await BackendScope.of(context).createListing(
         ListingInput(
           title: _nameController.text.trim(),
@@ -116,22 +152,23 @@ class _AddListingState extends State<AddListing> {
         List.of(_images),
       );
       if (!mounted) return;
-      showListingFeedback(context, 'تم نشر الإعلان');
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(myListingsRoute, (_) => false);
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        myListingsRoute,
+        (_) => false,
+        arguments: 'تم نشر الإعلان',
+      );
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _errorMessage = switch (error) {
+      setState(() {
+        _isPublishing = false;
+        _errorMessage = switch (error) {
           MarketplaceFailure(code: 'invalid-photo') =>
             'استخدم صورة مدعومة بحجم 8 ميغابايت أو أقل.',
           MarketplaceFailure(code: 'photo-upload') =>
             'تعذّر رفع الصور. يمكنك المحاولة مجددًا أو النشر بدون صور.',
           _ => 'تعذّر نشر الإعلان. حاول مجددًا.',
-        },
-      );
-    } finally {
-      if (mounted) setState(() => _isPublishing = false);
+        };
+      });
     }
   }
 
@@ -141,6 +178,8 @@ class _AddListingState extends State<AddListing> {
 
   @override
   Widget build(BuildContext context) {
+    final titleError = _showErrors ? _titleError : null;
+    final descriptionError = _showErrors ? _descriptionError : null;
     return LoadingOverlay(
       isLoading: _isPublishing,
       message: 'جارٍ نشر إعلانك…',
@@ -152,6 +191,15 @@ class _AddListingState extends State<AddListing> {
         children: [
           const SizedBox(height: 25),
           ListingFormFields(
+            titleError: titleError == null
+                ? null
+                : FieldError.listing(titleError, key: _firstError),
+            descriptionError: descriptionError == null
+                ? null
+                : FieldError.listing(
+                    descriptionError,
+                    key: titleError == null ? _firstError : null,
+                  ),
             images: [for (final image in _images) image.path],
             onAdd: (paths) => setState(() => _images.addAll(paths)),
             onRemove: (index) => setState(() => _images.removeAt(index)),
@@ -187,6 +235,7 @@ class _AddListingState extends State<AddListing> {
           ),
           const SizedBox(height: 16),
           PrimaryActionButton.listing(
+            icon: Icons.publish_rounded,
             flat: true,
             label: 'نشر الإعلان',
             onPressed: _isPublishing ? null : _onPublishPressed,

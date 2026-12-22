@@ -97,15 +97,16 @@ class _EditProfileState extends State<EditProfile> {
           if (_busy)
             const Center(child: CircularProgressIndicator())
           else
-            AccountButton('حفظ التعديلات', save),
-          TextButton(
+            AccountButton('حفظ التعديلات', save, icon: Icons.check_rounded),
+          TextButton.icon(
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
                 builder: (_) => const NewPasswordScreen(),
               ),
             ),
-            child: const Text('تعديل كلمة المرور'),
+            icon: const Icon(Icons.lock_reset_rounded, size: 18),
+            label: const Text('تعديل كلمة المرور'),
           ),
         ],
       ),

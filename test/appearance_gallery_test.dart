@@ -104,20 +104,33 @@ void main() {
       t.view.physicalSize = Size(width, 844);
       await t.pumpAndSettle();
       final menu = t.getRect(find.byType(HamburgerMenu));
-      expect(menu.width, lessThanOrEqualTo(width / 2));
+      expect(menu.width, lessThanOrEqualTo(136));
+      expect(find.text('فاتح'), findsNothing);
+      expect(find.text('داكن'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(HamburgerMenu),
+          matching: find.byType(Icon),
+        ),
+        findsNWidgets(3),
+      );
+      expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
       expect(menu.height, lessThanOrEqualTo(844 / 3));
       expect(
         menu.top,
         greaterThan(t.getBottomRight(find.byIcon(Icons.menu)).dy),
       );
       expect(find.text('مظهر التطبيق'), findsNothing);
-      expect(find.text('فاتح'), findsOneWidget);
-      expect(find.text('داكن'), findsOneWidget);
+      expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
       expect(
-        t.getRect(find.text('فاتح')).center.dx,
-        greaterThan(t.getRect(find.text('داكن')).center.dx),
+        t.getRect(find.byIcon(Icons.light_mode_outlined)).center.dx,
+        greaterThan(t.getRect(find.byIcon(Icons.dark_mode_outlined)).center.dx),
       );
-      expect(t.getTopLeft(find.text('داكن')).dx, greaterThan(width / 2));
+      expect(
+        t.getTopLeft(find.byIcon(Icons.dark_mode_outlined)).dx,
+        greaterThan(width / 2),
+      );
       expect(find.byType(StretchingOverscrollIndicator), findsNothing);
     }
     await t.tapAt(const Offset(10, 400));
@@ -154,7 +167,7 @@ void main() {
     final lightBounds = t.getRect(art);
     final hitArea = t.getRect(button);
     await tap(t, find.byIcon(Icons.menu));
-    await tap(t, find.text('داكن'));
+    await tap(t, find.byIcon(Icons.dark_mode_outlined));
     await tap(t, find.text('سوق الطلاب'));
     expect(art, findsNWidgets(2));
     expect(t.getRect(art.first), lightBounds);

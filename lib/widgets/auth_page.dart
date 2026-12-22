@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/appearance.dart';
 import '../data/marketplace_backend.dart';
-import 'appearance_controls.dart';
-import 'hamburger_menu.dart';
-import 'uniqu_wordmark.dart';
+import 'listing_header.dart';
 
 class AuthPage extends StatelessWidget {
   const AuthPage({
@@ -45,42 +43,19 @@ class AuthPage extends StatelessWidget {
 }
 
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({
-    super.key,
-    this.logoSize = 30,
-    this.showAppearance = false,
-  });
-
-  final double logoSize;
+  const AuthHeader({super.key, this.showAppearance = false});
   final bool showAppearance;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-    child: Column(
-      children: [
-        Row(
-          children: [
-            if (showAppearance)
-              UniquWordmark(size: logoSize)
-            else if (BackendScope.maybeOf(context)?.account?.verified == true)
-              Builder(
-                builder: (anchor) => IconButton(
-                  tooltip: 'فتح القائمة',
-                  onPressed: () => HamburgerMenu.show(anchor),
-                  icon: Icon(Icons.menu, color: context.heading),
-                ),
-              ),
-            const Spacer(),
-            if (showAppearance)
-              const AppearanceButton()
-            else
-              UniquWordmark(size: logoSize),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Container(height: 1, color: context.colors.outline),
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      AppHeader(
+        showAppearance: showAppearance,
+        showMenu:
+            !showAppearance &&
+            BackendScope.maybeOf(context)?.account?.verified == true,
+      ),
+      const ListingHeaderDivider(),
+    ],
   );
 }

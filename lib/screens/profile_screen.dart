@@ -87,6 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 MaterialPageRoute<void>(builder: (_) => EditProfile(student)),
               ),
               sage: true,
+              icon: Icons.edit_outlined,
             ),
           TextButton.icon(
             onPressed: () => Navigator.push(

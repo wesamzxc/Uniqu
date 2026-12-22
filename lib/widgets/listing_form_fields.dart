@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/listing_input.dart';
 import 'listing_field.dart';
 import 'listing_image_picker.dart';
-import 'listing_page.dart';
+import 'app_notice.dart';
 import 'select_category.dart';
 
 /// Common listing inputs. The edit form keeps its more compact description.
@@ -20,8 +20,12 @@ class ListingFormFields extends StatelessWidget {
     required this.onAdd,
     required this.onRemove,
     this.editing = false,
+    this.titleError,
+    this.descriptionError,
   });
 
+  final Widget? titleError;
+  final Widget? descriptionError;
   final TextEditingController name;
   final TextEditingController price;
   final TextEditingController description;
@@ -35,7 +39,7 @@ class ListingFormFields extends StatelessWidget {
     const maxPhotos = 4;
     const limitMessage = 'الحد الأقصى هو 4 صور للإعلان الواحد';
     if (images.length >= maxPhotos) {
-      showListingFeedback(context, limitMessage);
+      showNotice(context, limitMessage, kind: NoticeKind.info);
       return;
     }
     try {
@@ -48,16 +52,21 @@ class ListingFormFields extends StatelessWidget {
       final remaining = maxPhotos - images.length;
       onAdd(picked.take(remaining).toList());
       if (picked.length > remaining) {
-        showListingFeedback(
+        showNotice(
           context,
           editing
               ? limitMessage
               : 'تمت إضافة $remaining صور فقط (الحد الأقصى 4 صور)',
+          kind: NoticeKind.info,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        showListingFeedback(context, 'تعذّر فتح معرض الصور، حاول مجددًا');
+        showNotice(
+          context,
+          'تعذّر فتح معرض الصور، حاول مجددًا',
+          kind: NoticeKind.error,
+        );
       }
     }
   }
@@ -82,6 +91,7 @@ class ListingFormFields extends StatelessWidget {
           hint: editing ? 'اسم المنتج' : 'اختر بيانات المنتج',
           onChanged: onChanged,
         ),
+        titleError ?? const SizedBox.shrink(),
         spacing,
         ListingField.price(
           labelGap: gap,
@@ -99,7 +109,9 @@ class ListingFormFields extends StatelessWidget {
           keyboardType: TextInputType.multiline,
           minLines: editing ? 4 : 7,
           maxLines: null,
+          onChanged: editing ? null : onChanged,
         ),
+        descriptionError ?? const SizedBox.shrink(),
       ],
     );
   }
@@ -121,17 +133,18 @@ class ListingLocationFields extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      ListingSelector(
+        branch: true,
+        compactMenu: true,
+        value: campusBranches[branchId],
+        onSelected: (label) => onSelectBranch(branchIdForLabel(label)),
+      ),
+      const SizedBox(height: 12),
       ListingField(
         label: 'موقع الاستلام',
         controller: location,
         hint: 'اكتب موقع الاستلام (اختياري)',
         inputFormatters: [LengthLimitingTextInputFormatter(160)],
-      ),
-      const SizedBox(height: 12),
-      ListingSelector(
-        branch: true,
-        value: campusBranches[branchId],
-        onSelected: (label) => onSelectBranch(branchIdForLabel(label)),
       ),
     ],
   );

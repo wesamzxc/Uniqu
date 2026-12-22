@@ -103,14 +103,20 @@ class _VerifyEmailState extends State<VerifyEmail> {
           if (_busy)
             const Center(child: CircularProgressIndicator())
           else ...[
-            AccountButton('تحقّقت من بريدي', () => _run(_check)),
-            TextButton(
-              onPressed: () => _run(_send),
-              child: const Text('إعادة إرسال الرابط'),
+            AccountButton(
+              'تحقّقت من بريدي',
+              () => _run(_check),
+              icon: Icons.mark_email_read_outlined,
             ),
-            TextButton(
+            TextButton.icon(
+              onPressed: () => _run(_send),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('إعادة إرسال الرابط'),
+            ),
+            TextButton.icon(
               onPressed: () => _run(_signOut),
-              child: const Text('تسجيل الخروج'),
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: const Text('تسجيل الخروج'),
             ),
           ],
         ],

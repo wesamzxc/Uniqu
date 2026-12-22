@@ -13,7 +13,6 @@ class PrimaryActionButton extends StatelessWidget {
     required this.height,
     required this.icon,
     this.iconSize = 18,
-    this.pinIconToLeft = false,
   }) : _isListing = false;
 
   const PrimaryActionButton.listing({
@@ -21,18 +20,16 @@ class PrimaryActionButton extends StatelessWidget {
     this.flat = false,
     required this.onPressed,
     required this.label,
+    required this.icon,
   }) : _isListing = true,
        height = 48,
-       icon = null,
-       iconSize = 18,
-       pinIconToLeft = false;
+       iconSize = 18;
 
   final VoidCallback? onPressed;
   final String label;
   final double height;
-  final IconData? icon;
+  final IconData icon;
   final double iconSize;
-  final bool pinIconToLeft;
   final bool _isListing;
   final bool flat;
 
@@ -83,26 +80,20 @@ class PrimaryActionButton extends StatelessWidget {
         height: _isListing ? 1.4 : null,
       ),
     );
-    final iconData = icon;
-    if (iconData == null) return text;
     final actionIcon = Icon(
-      iconData,
+      icon,
       color: foreground,
       size: iconSize,
       textDirection: TextDirection.ltr,
     );
-    if (pinIconToLeft) {
-      return Stack(
-        alignment: Alignment.center,
-        children: [
-          text,
-          Align(alignment: Alignment.centerLeft, child: actionIcon),
-        ],
-      );
-    }
     return Row(
+      textDirection: TextDirection.ltr,
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [text, const SizedBox(width: 8), actionIcon],
+      children: [
+        actionIcon,
+        const SizedBox(width: 8),
+        Flexible(child: text),
+      ],
     );
   }
 }

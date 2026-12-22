@@ -53,8 +53,10 @@ void main() {
         expect(digits.text, '60');
         expect(
           digits.style!.color,
-          dark ? const Color(0xFFF1F5F2) : const Color(0xFF244834),
+          dark ? Colors.white : const Color(0xFF102719),
         );
+        final currency = price.children!.last as TextSpan;
+        expect(currency.style!.color, digits.style!.color);
         for (final style in [number.style!, digits.style!]) {
           expect(
             style.fontFeatures,

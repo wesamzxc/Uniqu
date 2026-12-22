@@ -254,12 +254,6 @@ class _HomePageState extends State<HomePage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        size: 18,
-                        color: context.colors.primary,
-                      ),
-                      const SizedBox(width: 2),
                       Text(
                         _branch,
                         style: TextStyle(
@@ -267,6 +261,12 @@ class _HomePageState extends State<HomePage> {
                           fontWeight: FontWeight.w700,
                           color: context.colors.onSurface,
                         ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 18,
+                        color: context.colors.primary,
                       ),
                       const SizedBox(width: 5),
                       Icon(
@@ -335,8 +335,9 @@ class _HomePageState extends State<HomePage> {
     return LayoutBuilder(
       builder: (context, bounds) {
         final width = bounds.maxWidth;
+        final height = (width * 0.157).clamp(48.0, 104.0);
         return SizedBox(
-          height: (width * 0.157).clamp(48.0, 104.0),
+          height: height,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -346,6 +347,41 @@ class _HomePageState extends State<HomePage> {
                   image: true,
                   label: 'سوق الطلاب',
                   child: dark ? const _DarkMarketBanner() : _bannerArt,
+                ),
+              ),
+              // Cover the baked-in label inside the artwork's button border.
+              Positioned(
+                left: width * 39 / 724,
+                width: width * 218 / 724,
+                top: height * 28 / 114,
+                bottom: height * 28 / 114,
+                child: ExcludeSemantics(
+                  child: ColoredBox(
+                    color: dark
+                        ? const Color(0xFF62896B)
+                        : const Color(0xFFF8FAF3),
+                    child: FittedBox(
+                      child: Row(
+                        textDirection: TextDirection.ltr,
+                        children: [
+                          Icon(
+                            Icons.add_rounded,
+                            size: 20,
+                            color: dark ? Colors.white : context.heading,
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            'أضف إعلان',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: dark ? Colors.white : context.heading,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
               Positioned(
@@ -387,6 +423,9 @@ class _HomePageState extends State<HomePage> {
             for (final tab in _tabs)
               _categoryButton(
                 tab.label,
+                icon:
+                    CompactSelector.categoryIcons[tab.category] ??
+                    Icons.grid_view_rounded,
                 selected: _category == tab.category,
                 onPressed: () => setState(() => _category = tab.category),
               ),
@@ -397,6 +436,7 @@ class _HomePageState extends State<HomePage> {
               onSelected: (category) => setState(() => _category = category),
               child: _categoryButton(
                 moreSelected ? _category! : 'المزيد',
+                icon: Icons.expand_more_rounded,
                 selected: moreSelected,
               ),
             ),
@@ -408,6 +448,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _categoryButton(
     String label, {
+    required IconData icon,
     required bool selected,
     VoidCallback? onPressed,
   }) => Semantics(
@@ -427,7 +468,7 @@ class _HomePageState extends State<HomePage> {
           foregroundColor: context.heading,
           disabledForegroundColor: context.heading,
           minimumSize: const Size(63, 35),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           textStyle: const TextStyle(
             fontFamily: 'UniquTajawal',
@@ -436,7 +477,17 @@ class _HomePageState extends State<HomePage> {
           ),
           shape: const RoundedRectangleBorder(),
         ),
-        child: Text(label),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label),
+            const SizedBox(width: 4),
+            Transform.translate(
+              offset: const Offset(0, -2),
+              child: Icon(icon, size: 16),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -462,13 +513,14 @@ class _HomePageState extends State<HomePage> {
           style: TextStyle(color: context.heading, fontSize: 18),
         ),
         if (_hasFilters)
-          TextButton(
+          TextButton.icon(
             onPressed: () => setState(() {
               _search.clear();
               _branch = 'كل الفروع';
               _category = null;
             }),
-            child: const Text('مسح البحث والفلاتر'),
+            icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+            label: const Text('مسح البحث والفلاتر'),
           ),
       ],
     ),

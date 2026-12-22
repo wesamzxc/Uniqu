@@ -5,6 +5,7 @@ import 'package:uniqu/data/marketplace_backend.dart';
 import 'package:uniqu/screens/add_listing.dart';
 import 'package:uniqu/screens/home_page.dart';
 import 'package:uniqu/widgets/hamburger_menu.dart';
+import 'package:uniqu/widgets/product_gallery.dart';
 
 import 'support/test_backend.dart';
 
@@ -90,6 +91,26 @@ void main() {
       ]) {
         await tap(tester, find.byTooltip('اختيار الفرع'));
         expect(find.byIcon(Icons.expand_less), findsOneWidget);
+        final items = find.byType(PopupMenuItem<String>);
+        final pin = find.byIcon(Icons.location_on_outlined);
+        expect(find.descendant(of: items, matching: pin), findsNothing);
+        expect(
+          find.descendant(of: find.byTooltip('اختيار الفرع'), matching: pin),
+          findsOneWidget,
+        );
+        final all = find.widgetWithText(PopupMenuItem<String>, 'كل الفروع');
+
+        expect(tester.getSize(all).width, lessThan(108));
+        for (final item in [
+          all,
+          find.widgetWithText(PopupMenuItem<String>, branch),
+        ]) {
+          final label = find.descendant(of: item, matching: find.byType(Text));
+          expect(
+            tester.getCenter(label).dx,
+            closeTo(tester.getCenter(item).dx, 0.5),
+          );
+        }
         await tap(tester, find.widgetWithText(PopupMenuItem<String>, branch));
         expect(find.byType(PopupMenuItem<String>), findsNothing);
         expect(find.byIcon(Icons.expand_more), findsOneWidget);
@@ -155,6 +176,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      final photo = find.byType(ProductPhoto).first;
+      final size = tester.getSize(photo);
+      expect(size.height, 120);
+      final cover = tester.widget<ProductPhoto>(photo);
+      expect(cover.fit, BoxFit.cover);
+      expect(cover.cacheHeight, isNull);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

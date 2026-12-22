@@ -3,8 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/appearance.dart';
 import '../data/marketplace_backend.dart';
-import 'hamburger_menu.dart';
-import 'uniqu_wordmark.dart';
+import 'listing_header.dart';
 
 class AccountLayout extends StatelessWidget {
   const AccountLayout({
@@ -28,34 +27,12 @@ class AccountLayout extends StatelessWidget {
           child: SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      if (menu ||
-                          BackendScope.maybeOf(context)?.account?.verified ==
-                              true)
-                        Builder(
-                          builder: (ctx) => IconButton(
-                            tooltip: 'فتح القائمة',
-                            onPressed: () => HamburgerMenu.show(ctx),
-                            icon: Icon(Icons.menu, color: context.heading),
-                          ),
-                        )
-                      else
-                        const SizedBox(width: 48),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: UniquWordmark(size: 27),
-                      ),
-                    ],
-                  ),
+                AppHeader(
+                  showMenu:
+                      menu ||
+                      BackendScope.maybeOf(context)?.account?.verified == true,
                 ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Divider(height: 1, color: context.colors.outline),
-                ),
+                const ListingHeaderDivider(),
                 Expanded(
                   child: scroll
                       ? ListView(
@@ -77,7 +54,8 @@ class AccountLayout extends StatelessWidget {
 }
 
 class PageHeading extends StatelessWidget {
-  const PageHeading(this.title, {super.key, this.subtitle});
+  const PageHeading(this.title, {super.key, this.subtitle, this.color});
+  final Color? color;
   final String title;
   final String? subtitle;
   @override
@@ -87,7 +65,7 @@ class PageHeading extends StatelessWidget {
       Text(
         title,
         style: TextStyle(
-          color: context.heading,
+          color: color ?? context.heading,
           fontSize: 29,
           fontWeight: FontWeight.bold,
         ),
@@ -108,12 +86,20 @@ class PageHeading extends StatelessWidget {
 }
 
 class AccountButton extends StatelessWidget {
-  const AccountButton(this.label, this.pressed, {super.key, this.sage = false});
+  const AccountButton(
+    this.label,
+    this.pressed, {
+    required this.icon,
+    super.key,
+    this.sage = false,
+  });
+  final IconData icon;
   final bool sage;
   final String label;
   final VoidCallback pressed;
   @override
-  Widget build(BuildContext context) => FilledButton(
+  Widget build(BuildContext context) => FilledButton.icon(
+    icon: Icon(icon, size: 20),
     onPressed: pressed,
     style: FilledButton.styleFrom(
       minimumSize: const Size(double.infinity, 48),
@@ -124,7 +110,7 @@ class AccountButton extends StatelessWidget {
         borderRadius: sage ? sageRadius : BorderRadius.circular(14),
       ),
     ),
-    child: Text(
+    label: Text(
       label,
       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
     ),

@@ -91,7 +91,7 @@ void main() {
       await tester.pumpAndSettle();
       final fields = find.byType(TextField);
       for (final (index, value) in [
-        (0, 'طالب جديد'),
+        (0, 'طالب جامعي جديد'),
         (1, mail),
         (2, 'Student123'),
         (3, 'Student123'),
@@ -119,7 +119,7 @@ void main() {
       expect(find.text('لا توجد إعلانات بعد'), findsOneWidget);
       await tap(tester, find.byTooltip('فتح القائمة'));
       await tap(tester, find.text('حسابي'));
-      expect(find.text('طالب جديد'), findsOneWidget);
+      expect(find.text('طالب جامعي جديد'), findsOneWidget);
       expect(find.text(mail), findsOneWidget);
     },
   );

@@ -41,6 +41,7 @@ class AppearanceSelector extends StatelessWidget {
             for (final dark in [false, true])
               Expanded(
                 child: Semantics(
+                  label: dark ? 'داكن' : 'فاتح',
                   selected: context.dark == dark,
                   child: TextButton(
                     onPressed: () => appearance?.change(dark),
@@ -57,17 +58,15 @@ class AppearanceSelector extends StatelessWidget {
                       foregroundColor: dark == context.dark
                           ? onBrandSage
                           : context.colors.onSurface,
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
                       shape: const RoundedRectangleBorder(
                         borderRadius: sageRadius,
                       ),
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(dark ? 'داكن' : 'فاتح', maxLines: 1),
+                    child: Icon(
+                      dark
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
+                      size: 17,
                     ),
                   ),
                 ),

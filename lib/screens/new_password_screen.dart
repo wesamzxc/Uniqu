@@ -111,7 +111,11 @@ class _NewPasswordState extends State<NewPasswordScreen> {
           if (_busy)
             const Center(child: CircularProgressIndicator())
           else
-            AccountButton('حفظ كلمة المرور', save),
+            AccountButton(
+              'حفظ كلمة المرور',
+              save,
+              icon: Icons.lock_outline_rounded,
+            ),
         ],
       ),
     ),
